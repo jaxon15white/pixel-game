@@ -27,6 +27,7 @@ $palette = @{
   'Z' = [System.Drawing.Color]::FromArgb(255, 255, 214, 96)
   'U' = [System.Drawing.Color]::FromArgb(255, 90, 96, 120)
   'A' = [System.Drawing.Color]::FromArgb(255, 18, 64, 40)
+  'I' = [System.Drawing.Color]::FromArgb(255, 74, 42, 22)
 }
 
 function Sprite([string]$name, [string[]]$rows) {
@@ -38,30 +39,32 @@ function Sprite([string]$name, [string[]]$rows) {
 }
 
 $hero = Sprite 'Hero' @(
-  '.......DDDDDDDDDDDD...'
-  '......DDDDDDDDDDDDDD..'
-  'DDDDDDDDDDDDDDDDDDDD..'
-  '......DDDDDDDDDDDDDD..'
-  '......UUUUUUUUUUUUEE..'
-  '......UUUUUUUUUUUUEE..'
-  '......SSSSSSSSSSSSSS..'
-  '......SSSSEESSSSEESS..'
-  '......SSSSSSSSSSSSSS..'
-  '......SSSSSSSSSSSSSS..'
-  '......SSSSSSSSSSSSSS..'
-  '......SSSSSSSSSSSSSS..'
-  '......BBBBBBBBBBBBBB..'
-  '....BBBBBBBBBBBBBBBBBB'
-  '....BBBBBBBBBBBBBBBBBB'
-  '....BBBBBBBBBBBBBBBBBB'
-  '....BBBBBBBBBBBBBBBBBB'
-  '....BBBBBBBBBBBBBBBBBB'
-  '....BBAAAAAAAAAAAAAABB'
-  '....BBAAAAAAAAAAAAAABB'
-  '......AAAAAAAAAAAAAA..'
-  '......AAAAAAAAAAAAAA..'
-  '......AAAAAAAAAAAAAA..'
-  '.......AAAAAAAAAAAA...'
+  '.......DDDDDDDDDDDD..........'
+  '......DDDDDDDDDDDDDD.........'
+  'DDDDDDDDDDDDDDDDDDDD.........'
+  '......DDDDDDDDDDDDDD.........'
+  '......UUUUUUUUUUUUEE.........'
+  '......UUUUUUUUUUUUEE.........'
+  '......SSSSSSSSSSSSSS.........'
+  '......SSSSEESSSSEESS.........'
+  '......SSSSSSSSSSSSSS.........'
+  '......SSSSSSSSSSSSSS.........'
+  '......SSSSSSSSSSSSSS.........'
+  '......SSSSSSSSSSSSSS........I'
+  '.....BBBBBBBBBBBBBBBB.......I'
+  '...BBBBBBBBBBBBBBBBBBBB.....I'
+  '..BBBBBBBBBBBBBBBBBBBBBB....I'
+  '..BBBBBBBBBBBBBBBBBBBBBB....I'
+  '..BBBBBBBBBBBBBBBBBBBBBB....I'
+  '..BBBBBBBBBBBBBBBBBBBBBB....I'
+  '..BBB.AAAAAAAAAAAAAA.BBB....I'
+  '..BBB.AAAAAAAAAAAAAA.BBB.....'
+  '......AAAAAAAAAAAAAA.........'
+  '......AAAAAAAAAAAAAA.........'
+  '......AAAAAAAAAAAAAA.........'
+  '......AAAAAAAAAAAAAA.........'
+  '....DDDDDD......DDDDDD.......'
+  '....DDDDDD......DDDDDD.......'
 )
 
 $fox = Sprite 'Companion' @(
@@ -148,7 +151,7 @@ $slime = Sprite 'Slime' @(
   '................'
 )
 
-$cast = @($hero, $fox, $guide, $rival, $slime)
+$cast = @($hero, $guide)
 $scale = 14
 $padX = 36
 $padY = 48
