@@ -1,0 +1,39 @@
+# Unity-generated folders (machine-specific, can be gigabytes)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+MemoryCaptures/
+Recordings/
+
+# IDE caches
+.vs/
+.idea/
+
+# Unity-generated IDE project files (regenerated on open)
+*.csproj
+*.sln
+*.slnx
+.vscode/
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Crash reports / builds
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# OS junk
+.DS_Store
+Thumbs.db
+*.tmp
