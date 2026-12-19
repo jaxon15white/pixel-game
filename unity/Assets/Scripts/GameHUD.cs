@@ -1,16 +1,20 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// On-screen status drawn with IMGUI (no UI package needed): hearts, the
-/// token balance, the hero's name, a boss health bar, hint text, the
-/// name-your-hero panel on a fresh game, and the delete-save panel (F9).
+/// All IMGUI screens (no UI package needed): the four-slot save picker (Q9),
+/// the new-game panel with hero name (Teddy default, Q8) and difficulty
+/// (Q22), the intro story (Q20), hearts, energy, tokens, boss bar, hints,
+/// the bench reminder, and the delete-save panel (F9).
 /// </summary>
 public class GameHUD : MonoBehaviour
 {
     private Texture2D heartTexture;
     private Texture2D coinTexture;
     private GUIStyle centeredStyle;
+    private GUIStyle bigStyle;
     private string nameInput = "";
+    private readonly List<SaveData> slotCache = new List<SaveData>();
 
     public static GameHUD Create()
     {
@@ -32,7 +36,7 @@ public class GameHUD : MonoBehaviour
 #else
         pressedF9 = Input.GetKeyDown(KeyCode.F9);
 #endif
-        if (pressedF9 && !GameState.ConfirmDeleteSave && SaveSystem.HasSave())
+        if (pressedF9 && !GameState.ConfirmDeleteSave && GameState.CurrentSlot >= 0 && SaveSystem.HasSave(GameState.CurrentSlot))
         {
             GameState.ConfirmDeleteSave = true;
         }
@@ -40,19 +44,124 @@ public class GameHUD : MonoBehaviour
 
     private void OnGUI()
     {
-        if (GameState.NeedsName)
+        if (GameState.ShowSlotPicker)
         {
-            DrawNamePanel();
+            DrawSlotPicker();
+            return;
+        }
+        if (GameState.NeedsName || GameState.NeedsDifficulty)
+        {
+            DrawNewGamePanel();
+            return;
+        }
+        if (GameState.IntroPending)
+        {
+            DrawIntro();
             return;
         }
 
         if (GameState.ConfirmDeleteSave) DrawDeletePanel();
 
         DrawHearts();
+        DrawEnergy();
         DrawTokens();
         DrawBossBar();
         DrawMessage();
         DrawHint();
+    }
+
+    private void DrawSlotPicker()
+    {
+        if (GameState.SlotListDirty)
+        {
+            slotCache.Clear();
+            for (int i = 0; i < SaveSystem.SlotCount; i++)
+            {
+                slotCache.Add(SaveSystem.HasSave(i) ? SaveSystem.Load(i) : null);
+            }
+            GameState.SlotListDirty = false;
+        }
+
+        Rect rect = new Rect((Screen.width - 460f) / 2f, (Screen.height - 360f) / 2f, 460f, 360f);
+        GUI.Box(rect, "Pixel Game - choose a save slot");
+
+        float y = rect.y + 40f;
+        for (int i = 0; i < SaveSystem.SlotCount; i++)
+        {
+            SaveData save = slotCache[i];
+            string label = save == null
+                ? "Slot " + (i + 1) + ":  empty - new adventure"
+                : "Slot " + (i + 1) + ":  " + save.heroName + "  -  " + GameState.DifficultyName(save.difficulty)
+                    + "  -  " + save.tokens + " tokens";
+            if (GUI.Button(new Rect(rect.x + 24f, y, 340f, 40f), label))
+            {
+                GameBootstrap.PickSlot(i);
+                return;
+            }
+            if (save != null && GUI.Button(new Rect(rect.x + 380f, y + 8f, 60f, 26f), "Erase"))
+            {
+                SaveSystem.Delete(i);
+                GameState.SlotListDirty = true;
+            }
+            y += 52f;
+        }
+
+        GUI.Label(new Rect(rect.x + 24f, rect.yMax - 42f, 412f, 30f),
+            "New adventures start in the trial grounds. The game saves at benches, shops and bosses.");
+    }
+
+    private void DrawNewGamePanel()
+    {
+        Rect rect = new Rect((Screen.width - 420f) / 2f, (Screen.height - 260f) / 2f, 420f, 260f);
+        GUI.Box(rect, "A new adventure!");
+        GUI.Label(new Rect(rect.x + 20f, rect.y + 34f, 380f, 22f), "Name your hero (leave blank for Teddy):");
+        nameInput = GUI.TextField(new Rect(rect.x + 20f, rect.y + 60f, 380f, 26f), nameInput, 16);
+
+        GUI.Label(new Rect(rect.x + 20f, rect.y + 96f, 380f, 22f), "Difficulty:");
+        string[] difficulties = { "Easy", "Medium", "Hard" };
+        for (int i = 0; i < 3; i++)
+        {
+            string label = GameState.Difficulty == i ? "[ " + difficulties[i] + " ]" : difficulties[i];
+            if (GUI.Button(new Rect(rect.x + 20f + i * 130f, rect.y + 120f, 120f, 28f), label))
+            {
+                GameState.Difficulty = i;
+            }
+        }
+
+        if (GUI.Button(new Rect(rect.x + 130f, rect.y + 168f, 160f, 30f), "To the trial"))
+        {
+            GameState.HeroName = nameInput.Trim().Length == 0 ? "Teddy" : nameInput.Trim();
+            GameState.NeedsName = false;
+            GameState.NeedsDifficulty = false;
+            GameState.IntroPending = true;
+        }
+    }
+
+    private void DrawIntro()
+    {
+        GUI.color = new Color(0f, 0f, 0f, 0.85f);
+        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture, ScaleMode.StretchToFill);
+        GUI.color = Color.white;
+
+        Rect rect = new Rect((Screen.width - 560f) / 2f, (Screen.height - 300f) / 2f, 560f, 300f);
+        GUI.Box(rect, "The wilds have gone mad");
+        if (bigStyle == null) bigStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
+
+        GUI.Label(new Rect(rect.x + 24f, rect.y + 40f, 512f, 44f),
+            "The old magic that kept the forest calm has failed. Monsters prowl every road.",
+            bigStyle);
+        GUI.Label(new Rect(rect.x + 24f, rect.y + 92f, 512f, 44f),
+            "One wanderer arrives at the great gate - " + GameState.HeroName + ", wand in hand.",
+            bigStyle);
+        GUI.Label(new Rect(rect.x + 24f, rect.y + 144f, 512f, 44f),
+            "The elder sets a trial: defeat the beasts beyond the gate, and the village will call you its champion.",
+            bigStyle);
+
+        if (GUI.Button(new Rect(rect.x + 190f, rect.y + 230f, 180f, 32f), "To the trial grounds"))
+        {
+            GameState.IntroPending = false;
+            GameBootstrap.EnterWorld("trial");
+        }
     }
 
     private void DrawHearts()
@@ -68,6 +177,19 @@ public class GameHUD : MonoBehaviour
         GUI.color = Color.white;
     }
 
+    private void DrawEnergy()
+    {
+        for (int i = 0; i < GameState.MaxEnergy; i++)
+        {
+            GUI.color = i < GameState.Energy
+                ? new Color(0.45f, 0.75f, 1f)
+                : new Color(0.3f, 0.4f, 0.55f, 0.7f);
+            GUI.DrawTexture(new Rect(14 + i * 18, 60, 14, 14), Texture2D.whiteTexture, ScaleMode.StretchToFill, false);
+        }
+        GUI.color = Color.white;
+        GUI.Label(new Rect(14 + GameState.MaxEnergy * 18 + 6, 59, 80f, 18f), "Energy");
+    }
+
     private void DrawTokens()
     {
         float rightX = Screen.width - 210f;
@@ -76,7 +198,8 @@ public class GameHUD : MonoBehaviour
             GUI.DrawTexture(new Rect(rightX, 12, 22, 22), coinTexture, ScaleMode.ScaleToFit, true);
         }
         GUI.Label(new Rect(rightX + 26f, 12f, 180f, 24f), "Tokens: " + GameState.Tokens);
-        GUI.Label(new Rect(14f, 36f, 240f, 20f), "Hero: " + GameState.HeroName);
+        GUI.Label(new Rect(14f, 36f, 240f, 20f), "Hero: " + GameState.HeroName
+            + (GameState.WandDebuffed ? "  (wand weakened!)" : ""));
     }
 
     private void DrawBossBar()
@@ -117,16 +240,21 @@ public class GameHUD : MonoBehaviour
         if (CharacterMover.Selected == null) return "Click the hero to take control.";
 
         Vector2 position = hero.position;
-
         AreaManager area = AreaManager.Instance;
         if (area != null && area.Layout != null)
         {
+            foreach (Vector2 bench in area.Layout.Benches)
+            {
+                if (Vector2.Distance(position, bench) <= 1.5f) return "Press E to rest - full hearts and a saved game.";
+            }
             foreach (GateDef gate in area.Layout.Gates)
             {
                 if (Vector2.Distance(position, gate.Position) > 1.7f) continue;
                 if (gate.RequiresFlag.Length > 0 && !GameState.HasFlag(gate.RequiresFlag)) return gate.LockedHint;
                 if (gate.TargetArea.Length == 0) return "The road east opens in a future update. Explore!";
-                return gate.TargetArea == "woods" ? "Press E to travel to Darkling Woods" : "Press E to return to the village meadows";
+                return gate.TargetArea == "woods" ? "Press E to travel to Darkling Woods"
+                    : gate.TargetArea == "trial" ? "Press E to return to the trial grounds"
+                    : "Press E to return to the village meadows";
             }
             if (area.Layout.HasStore && Vector2.Distance(position, area.Layout.StoreDoor) <= 2.2f)
             {
@@ -134,29 +262,9 @@ public class GameHUD : MonoBehaviour
             }
         }
 
-        bool inWilderness = area != null && area.Layout != null && (area.Layout.Id == "woods" || position.x >= 21f);
-        if (inWilderness) return "Space/J: shot   K: spread   L: big blast   -   the animals here bite!";
+        bool inWilderness = area != null && area.Layout != null && (area.Layout.Id != "meadow" || position.x >= 21f);
+        if (inWilderness) return "Space/J: wind shot   K: wind burst   L: ground slam   -   watch your energy!";
         return "Arrows or WASD to walk. Follow the path east to hunt for tokens.";
-    }
-
-    private void DrawNamePanel()
-    {
-        Rect rect = new Rect((Screen.width - 400f) / 2f, (Screen.height - 180f) / 2f, 400f, 180f);
-        GUI.Box(rect, "A new adventure!");
-        GUI.Label(new Rect(rect.x + 20f, rect.y + 34f, 360f, 22f), "What is your hero's name?");
-        nameInput = GUI.TextField(new Rect(rect.x + 20f, rect.y + 62f, 360f, 26f), nameInput, 16);
-
-        GUI.enabled = nameInput.Trim().Length > 0;
-        if (GUI.Button(new Rect(rect.x + 130f, rect.y + 104f, 140f, 28f), "Begin the quest"))
-        {
-            GameState.HeroName = nameInput.Trim();
-            GameState.NeedsName = false;
-            SaveSystem.Save();
-            GameState.ShowMessage("Welcome, " + GameState.HeroName + "!");
-        }
-        GUI.enabled = true;
-        GUI.Label(new Rect(rect.x + 20f, rect.y + 144f, 360f, 20f),
-            "The game saves automatically when you return to the village and when a boss falls.");
     }
 
     private void DrawDeletePanel()
@@ -164,7 +272,7 @@ public class GameHUD : MonoBehaviour
         Rect rect = new Rect((Screen.width - 420f) / 2f, (Screen.height - 160f) / 2f, 420f, 160f);
         GUI.Box(rect, "Delete save?");
         GUI.Label(new Rect(rect.x + 20f, rect.y + 34f, 380f, 40f),
-            "Delete the saved game and start a brand-new adventure? Tokens, wands and progress are lost.");
+            "Delete this save slot and start over? Tokens, wands and progress are lost.");
         if (GUI.Button(new Rect(rect.x + 70f, rect.y + 96f, 130f, 28f), "Delete it"))
         {
             GameState.ConfirmDeleteSave = false;

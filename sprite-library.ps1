@@ -437,4 +437,92 @@ $gate = Sprite 'Gate' @(
   'BBBBBBBBBBBBBBBB'
 )
 
-$Sprites = @($hero, $fox, $guide, $rival, $slime, $grass, $path, $tree, $house, $store, $well, $fence, $flower, $bear, $wolf, $spark, $heart, $coin, $boar, $wasp, $gate)
+# ---- Area 2: goblin warbands, the wand thief, benches and pickups ----
+
+$goblin = Sprite 'Goblin' @(
+  '.KK..........KK.'
+  '.KMK........KMK.'
+  '..KMMKKKKKKMMK..'
+  '..KMMMMMMMMMMK..'
+  '..KMEEMMMMEEMK..'
+  '..KMMMMKKMMMMK..'
+  '..KMMMMMMMMMMK..'
+  '.KDDDDDDDDDDDDK.'
+  '.KDDDDDDDDDDDDK.'
+  '.KMMMK.KK.KMMMK.'
+  '.KMMMK.KK.KMMMK.'
+)
+
+$goblinmace = Sprite 'GoblinMace' @(
+  '..KK..........KK..'
+  '.KMK..........KMK.'
+  '..KMMKKKKKKKKMMK..'
+  '..KMMMMMMMMMMMMK..'
+  '..KMEEMMMMMMEEMKII'
+  '..KMMMMKKKKMMMMKII'
+  '..KMMMMMMMMMMMMKII'
+  '.KDDDDDDDDDDDDDBBB'
+  '.KDDDDDDDDDDDDDBBB'
+  '.KDDDDDDDDDDDDDKII'
+  '.KMMMK.KK.KMMMK...'
+  '.KMMMK.KK.KMMMK...'
+)
+
+$goblinarcher = Sprite 'GoblinArcher' @(
+  '.KK..........KK.'
+  '.KMK........KMK.'
+  '..KMMKKKKKKMMK..'
+  '..KMMMMMMMMMMK..'
+  '..KMEEMMMMEEMK..'
+  '..KMMMMKKMMMMK..'
+  '..KMMMMMMMMMMKB.'
+  '.KDDDDDDDDDDDDB.'
+  '.KDDDDDDDDDDDIB.'
+  '.KDDDDDDDDDDDIB.'
+  '.KDDDDDDDDDDDDB.'
+  '.KMMMK.KK.KMMMK.'
+)
+
+$wandgoblin = Sprite 'WandGoblin' @(
+  '.KK..........KK.'
+  '.KMK........KMK.'
+  '..KMMKKKKKKMMK..'
+  '..KMMMMMMMMMMK.I'
+  '..KMEEMMMMEEMK.I'
+  '..KMMMMKKMMMMK.I'
+  '..KMMMMMMMMMMK.I'
+  '.KDDDDDDDDDDDD.I'
+  '.KDDDDDDDDDDDD.I'
+  '.KMMMK.KK.KMMMK.'
+  '.KMMMK.KK.KMMMK.'
+)
+
+$bench = Sprite 'Bench' @(
+  '....................'
+  '...BBBBBBBBBBBBBB...'
+  '...BFFFFFFFFFFFFB...'
+  '...BBBBBBBBBBBBBB...'
+  '....................'
+  '..BBBBBBBBBBBBBBBB..'
+  '..FFFFFFFFFFFFFFFF..'
+  '..BBBBBBBBBBBBBBBB..'
+  '....BB........BB....'
+  '....BB........BB....'
+)
+
+$bag = Sprite 'Bag' @(
+  '...II...'
+  '..I..I..'
+  '..BBBB..'
+  '.BFFFFB.'
+  'BFFFFFFB'
+  'BFFFFFFB'
+  '.BFFFFB.'
+  '..BBBB..'
+)
+
+$arrow = Sprite 'Arrow' @(
+  'IIIIIWWW'
+)
+
+$Sprites = @($hero, $fox, $guide, $rival, $slime, $grass, $path, $tree, $house, $store, $well, $fence, $flower, $bear, $wolf, $spark, $heart, $coin, $boar, $wasp, $gate, $goblin, $goblinmace, $goblinarcher, $wandgoblin, $bench, $bag, $arrow)

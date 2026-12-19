@@ -34,9 +34,13 @@ public class WorldLayout
     public bool HasStore;
     public Vector2 StoreDoor;
     public Color GroundTint = Color.white;
+    public int PathRowA = 13;    // horizontal dirt path rows (non-village areas)
+    public int PathRowB = 14;
+    public int PathLength = 30;
     public readonly List<SpawnDef> Enemies = new List<SpawnDef>();
     public readonly List<NpcDef> Npcs = new List<NpcDef>();
     public readonly List<GateDef> Gates = new List<GateDef>();
+    public readonly List<Vector2> Benches = new List<Vector2>();
     public SpawnDef? Boss;
     public string BossFlag = "";
 }
@@ -50,6 +54,7 @@ public static class WorldBuilder
 {
     private static WorldLayout meadow;
     private static WorldLayout woods;
+    private static WorldLayout trial;
 
     public static int OrderFor(float y)
     {
@@ -63,6 +68,11 @@ public static class WorldBuilder
         {
             if (woods == null) woods = BuildWoodsLayout();
             return woods;
+        }
+        if (areaId == "trial")
+        {
+            if (trial == null) trial = BuildTrialLayout();
+            return trial;
         }
         if (meadow == null) meadow = BuildMeadowLayout();
         return meadow;
@@ -85,6 +95,9 @@ public static class WorldBuilder
         layout.HeroSpawn = new Vector2(10f, 13f);
         layout.HasStore = true;
         layout.StoreDoor = new Vector2(9.8f, 18.4f);
+        layout.PathRowA = 12;
+        layout.PathRowB = 13;
+        layout.PathLength = 31;
 
         layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Slime, Position = new Vector2(23.5f, 13.2f) });
         layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Slime, Position = new Vector2(25.5f, 15.5f) });
@@ -97,13 +110,45 @@ public static class WorldBuilder
         layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Bear, Position = new Vector2(31.5f, 21f) });
 
         layout.Npcs.Add(new NpcDef { Sprite = "guide", Position = new Vector2(15.5f, 12.8f) });
-        layout.Npcs.Add(new NpcDef { Sprite = "rival", Position = new Vector2(7.2f, 16.8f) });
+
+        layout.Benches.Add(new Vector2(11.5f, 15.2f));
 
         layout.Gates.Add(new GateDef
         {
             Position = new Vector2(38.6f, 13f),
             TargetArea = "woods",
             Arrival = new Vector2(2.5f, 13.5f)
+        });
+        return layout;
+    }
+
+    /// <summary>The opening challenge (Q20): fight a wolf and a bear, and the
+    /// great gate to the village opens.</summary>
+    private static WorldLayout BuildTrialLayout()
+    {
+        WorldLayout layout = new WorldLayout();
+        layout.Id = "trial";
+        layout.DisplayName = "The Trial Grounds";
+        layout.Bounds = new Rect(0f, 0f, 24f, 16f);
+        layout.HeroSpawn = new Vector2(3f, 8f);
+        layout.GroundTint = new Color(1f, 0.97f, 0.9f);
+        layout.PathRowA = 8;
+        layout.PathRowB = 9;
+        layout.PathLength = 20;
+
+        // Listed for tree clearance only; TrialWatcher spawns the real beasts.
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(11f, 8f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Bear, Position = new Vector2(16f, 8f) });
+
+        layout.Benches.Add(new Vector2(4f, 10.5f));
+
+        layout.Gates.Add(new GateDef
+        {
+            Position = new Vector2(21.8f, 8f),
+            TargetArea = "meadow",
+            Arrival = new Vector2(2.5f, 13f),
+            RequiresFlag = "trial_done",
+            LockedHint = "The great gate is sealed. Defeat the beasts to prove yourself!"
         });
         return layout;
     }
@@ -116,17 +161,25 @@ public static class WorldBuilder
         layout.Bounds = new Rect(0f, 0f, 44f, 26f);
         layout.HeroSpawn = new Vector2(2.5f, 13.5f);
         layout.GroundTint = new Color(0.62f, 0.68f, 0.85f);
+        layout.PathRowA = 13;
+        layout.PathRowB = 14;
+        layout.PathLength = 30;
 
-        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Boar, Position = new Vector2(12f, 8f) });
-        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Boar, Position = new Vector2(17f, 19f) });
-        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(20f, 10f) });
-        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(25f, 17f) });
-        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(28f, 6f) });
+        // The goblin warband (Q16): headbutters, maces and archers.
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Goblin, Position = new Vector2(12f, 8f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Goblin, Position = new Vector2(17f, 19f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.GoblinMace, Position = new Vector2(20f, 15f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.GoblinMace, Position = new Vector2(27f, 9f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.GoblinArcher, Position = new Vector2(22f, 17f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.GoblinArcher, Position = new Vector2(30f, 7f) });
         layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(22f, 21f) });
         layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(31f, 11f) });
 
         layout.Boss = new SpawnDef { Kind = Enemy.Kind.Bear, Position = new Vector2(35f, 13.5f) };
         layout.BossFlag = "bramblefang";
+
+        layout.Benches.Add(new Vector2(4.5f, 16f));
+        layout.Benches.Add(new Vector2(30.5f, 17.5f));
 
         layout.Gates.Add(new GateDef
         {
@@ -157,6 +210,7 @@ public static class WorldBuilder
         Sprite tree = Load("tree");
         Sprite gate = Load("gate");
         Sprite flower = Load("flower");
+        Sprite benchSprite = Load("bench");
         Sprite house = village ? Load("house") : null;
         Sprite store = village ? Load("store") : null;
         Sprite well = village ? Load("well") : null;
@@ -171,7 +225,7 @@ public static class WorldBuilder
             {
                 bool onPath = village
                     ? (x >= 9 && x <= 10 && y >= 2 && y <= 18) || (y >= 12 && y <= 13 && x >= 2 && x <= 31)
-                    : (y >= 13 && y <= 14 && x >= 1 && x <= 30);
+                    : (y >= layout.PathRowA && y <= layout.PathRowB && x >= 1 && x <= layout.PathLength);
                 Sprite tile = onPath ? path : grass;
                 GameObject cell = new GameObject("tile");
                 cell.transform.SetParent(ground.transform);
@@ -237,6 +291,12 @@ public static class WorldBuilder
         for (int i = 0; i < layout.Gates.Count; i++)
         {
             PlaceProp(root, "Gate" + i, gate, layout.Gates[i].Position, 2f, Vector2.zero, Vector2.zero);
+        }
+
+        // Benches (Q6): press E nearby to rest and save.
+        foreach (Vector2 benchSpot in layout.Benches)
+        {
+            PlaceProp(root, "Bench", benchSprite, benchSpot, 2f, new Vector2(1.8f, 0.5f), new Vector2(0f, -0.4f));
         }
 
         // Villagers belong to their area and travel with it.

@@ -34,26 +34,27 @@ See [GAME_DESIGN.md](GAME_DESIGN.md) for the full vision and roadmap.
 
 - **Click** a character to select it (it tints gold; the hero starts selected)
 - **Arrow keys / WASD** move the selected character (trees, houses and fences block the hero)
-- **Space / J** quick wand shot - hero only
-- **K** three-way spread shot  |  **L** big slow blast (both with cooldowns)
-- **E** at the store door opens the Wand Shop; **E** at a wooden gate travels between areas
-- **ESC** closes the shop, or deselects when clicked on empty space
-- **F9** offers to delete the save and start a brand-new game
+- **Space / J** wind shot  |  **K** wind burst (3 bullets, 1 energy)  |  **L** ground slam shockwave (2 energy)
+- **E** at benches rests (full hearts, energy, save); at the store door opens the Wand Shop; at gates travels
+- **ESC** closes the shop, or deselects on empty space  |  **F9** offers to delete the save slot
 
-### The world so far
+### The game so far
 
-A new game asks for the hero's name, then saves automatically whenever the
-hero returns to the village and whenever a boss falls (the save file lives in
-`AppData\LocalLow\DefaultCompany\unity`). The village sits west of a fence
-line; the wilderness east has slimes, wolves and bears (slime 3, wolf 5,
-bear 10 tokens). Through the gate at the far east end lies **Darkling Woods**:
-dusky forests with charging boars (8) and flying wasps (6), and the boss
-**Bramblefang** - a giant bear who charges, swipes, and roars to summon
-wolves (50 tokens). Defeating him unlocks the locked road further east and is
-remembered forever. If the hearts run out, the hero respawns at the village
-well and the save keeps everything. The shop sells Basic, Ember and Frost
-wands (free while testing), Healing Potions (10 tokens), Heart Containers
-(40 tokens), and previews the locked Dragon Wand.
+Four save slots (Q9), each with a hero name (blank = **Teddy**, Q8) and a
+difficulty - Easy, Medium, Hard (Q22). A new game plays a short intro, then
+the **trial grounds**: defeat a wolf and a bear and the great gate opens to
+the village home base (Q20). The game saves at **benches**, shop purchases,
+and boss defeats; the save files live in `AppData\LocalLow\DefaultCompany\unity`.
+
+The village meadows sit west of a fence line with slimes, wolves and bears;
+through the east gate lies **Darkling Woods** and its goblin warband (Q16):
+headbutters, mace goblins, and archers that shoot arrows - plus the boss
+**Bramblefang**, a giant bear who charges, roars for wolves, and stays
+defeated forever. Dying cracks the wand (a third of its damage gone, Q21)
+until you find and defeat the **wand goblin** at the spot where you fell.
+Animals sometimes drop hearts or token bags (Q13). The shop sells wands
+(free while testing), Healing Potions, **Heart Fragments** (4 = +1 heart),
+and **Energy Charms** (more spell energy, Q10).
 
 ## Editing the characters
 

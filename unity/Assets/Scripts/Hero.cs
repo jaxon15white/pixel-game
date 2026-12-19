@@ -41,6 +41,19 @@ public class Hero : MonoBehaviour
         if (GameState.HeroHealth <= 0)
         {
             GameState.HeroHealth = GameState.HeroMaxHealth;
+
+            // Q21: dying cracks the wand - a third of its power is gone until
+            // the wand goblin waiting at the death spot is defeated.
+            if (!GameState.WandDebuffed)
+            {
+                GameState.WandDebuffed = true;
+                GameState.DeathArea = GameState.CurrentArea;
+                GameState.DeathPosX = transform.position.x;
+                GameState.DeathPosY = transform.position.y;
+                GameState.ShowMessage("Your wand cracks! A wand goblin runs off with its power...");
+            }
+            SaveSystem.Save(GameState.CurrentSlot);
+
             if (AreaManager.Instance != null)
             {
                 AreaManager.SwitchTo(RespawnArea, RespawnPoint);
@@ -62,5 +75,15 @@ public class Hero : MonoBehaviour
             invulnerableTimer -= Time.deltaTime;
             if (invulnerableTimer <= 0f) spriteRenderer.color = baseColor;
         }
+
+        // Energy slowly returns (Q10): one point every four seconds.
+        energyTimer -= Time.deltaTime;
+        if (energyTimer <= 0f)
+        {
+            energyTimer = 4f;
+            if (GameState.Energy < GameState.MaxEnergy) GameState.Energy += 1;
+        }
     }
+
+    private float energyTimer;
 }

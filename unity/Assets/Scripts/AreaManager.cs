@@ -40,7 +40,24 @@ public class AreaManager : MonoBehaviour
 
         Layout = layout;
         CurrentAreaRoot = WorldBuilder.PopulateArea(layout);
-        EnemySpawner.Create(CurrentAreaRoot, layout);
+
+        if (layout.Id == "trial")
+        {
+            TrialWatcher.Create(CurrentAreaRoot); // spawns the two trial beasts itself
+        }
+        else
+        {
+            EnemySpawner.Create(CurrentAreaRoot, layout);
+        }
+
+        // The wand goblin waits where the hero died until it is defeated (Q21).
+        if (GameState.WandDebuffed && layout.Id == GameState.DeathArea)
+        {
+            Vector2 deathSpot = new Vector2(GameState.DeathPosX, GameState.DeathPosY);
+            deathSpot.x = Mathf.Clamp(deathSpot.x, 1f, layout.Bounds.width - 1f);
+            deathSpot.y = Mathf.Clamp(deathSpot.y, 1f, layout.Bounds.height - 1f);
+            Enemy.Spawn(Enemy.Kind.WandGoblin, deathSpot, CurrentAreaRoot.transform);
+        }
 
         if (layout.Boss.HasValue && !GameState.HasFlag(layout.BossFlag))
         {
@@ -63,7 +80,7 @@ public class AreaManager : MonoBehaviour
         if (Instance == null) return;
         GameState.CurrentArea = areaId;
         Instance.Build(WorldBuilder.ById(areaId), arrival);
-        if (areaId == "meadow") SaveSystem.Save();
+        if (areaId == "meadow") SaveSystem.Save(GameState.CurrentSlot);
     }
 
     private void PlaceHero(Vector2 position)

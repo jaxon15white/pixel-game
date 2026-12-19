@@ -1,15 +1,19 @@
 using UnityEngine;
 
 /// <summary>
-/// Fires the equipped wand for the hero with the three-move kit:
-/// quick shot (Space/J), three-way spread (K), and a big slow blast (L).
-/// Active only while the hero is selected and no menu is open.
+/// Fires the equipped wand for the hero with the three-move kit (Q14):
+/// wind shot (Space/J), three wind bullets (K, costs 1 energy), and the
+/// ground-slam shockwave (L, costs 2 energy). Dying leaves the wand weak
+/// (Q21) until the wand goblin falls. Active only while the hero is
+/// selected and no menu is open.
 /// </summary>
 public class HeroCombat : MonoBehaviour
 {
     private const float MediumCooldown = 1.5f;
     private const float SpecialCooldown = 5f;
     private const float MediumSpreadAngle = 14f;
+    private const int MediumEnergyCost = 1;
+    private const int SpecialEnergyCost = 2;
 
     private CharacterMover mover;
     private Sprite sparkSprite;
@@ -27,6 +31,12 @@ public class HeroCombat : MonoBehaviour
         }
     }
 
+    /// <summary>The wand's current damage, after the death debuff (Q21).</summary>
+    private static int EffectiveDamage(int baseDamage)
+    {
+        return GameState.WandDebuffed ? Mathf.Max(1, Mathf.RoundToInt(baseDamage * 2f / 3f)) : baseDamage;
+    }
+
     private void Update()
     {
         if (GameState.GameplayPaused) return;
@@ -41,33 +51,49 @@ public class HeroCombat : MonoBehaviour
 
         if (basicTimer <= 0f && BasicPressed())
         {
-            Fire(wand, mover.Facing, 1f, wand.Damage, wand.ProjectileSpeed, 0f, shooter);
+            Fire(wand, mover.Facing, 1f, EffectiveDamage(wand.Damage), shooter);
             basicTimer = wand.AttackCooldown;
         }
 
         if (mediumTimer <= 0f && MediumPressed())
         {
-            foreach (float angle in new float[] { -MediumSpreadAngle, 0f, MediumSpreadAngle })
+            if (GameState.Energy < MediumEnergyCost)
             {
-                Vector2 direction = Quaternion.Euler(0f, 0f, angle) * mover.Facing;
-                Fire(wand, direction, 1f, wand.Damage, wand.ProjectileSpeed, 0f, shooter);
+                GameState.ShowMessage("Not enough energy for the wind burst!");
             }
-            mediumTimer = MediumCooldown;
+            else
+            {
+                GameState.Energy -= MediumEnergyCost;
+                foreach (float angle in new float[] { -MediumSpreadAngle, 0f, MediumSpreadAngle })
+                {
+                    Vector2 direction = Quaternion.Euler(0f, 0f, angle) * mover.Facing;
+                    Fire(wand, direction, 1f, EffectiveDamage(wand.Damage), shooter);
+                }
+                mediumTimer = MediumCooldown;
+            }
         }
 
         if (specialTimer <= 0f && SpecialPressed())
         {
-            Fire(wand, mover.Facing, 2.2f, wand.Damage * 3, wand.ProjectileSpeed * 0.8f, 1.1f, shooter);
-            specialTimer = SpecialCooldown;
+            if (GameState.Energy < SpecialEnergyCost)
+            {
+                GameState.ShowMessage("Not enough energy for the ground slam!");
+            }
+            else
+            {
+                GameState.Energy -= SpecialEnergyCost;
+                Shockwave.Spawn(sparkSprite, (Vector2)transform.position + new Vector2(0f, -0.2f),
+                    EffectiveDamage(wand.Damage) * 2);
+                specialTimer = SpecialCooldown;
+            }
         }
     }
 
-    private void Fire(WandDef wand, Vector2 direction, float scale, int damage, float speed,
-        float lifetime, Collider2D shooter)
+    private void Fire(WandDef wand, Vector2 direction, float scale, int damage, Collider2D shooter)
     {
         if (sparkSprite == null) return;
         Vector2 origin = (Vector2)transform.position + direction.normalized * 0.45f;
-        Projectile.Spawn(sparkSprite, origin, direction, wand, shooter, scale, damage, speed, lifetime);
+        Projectile.Spawn(sparkSprite, origin, direction, wand, shooter, scale, damage, 0f, 0f);
     }
 
     private static bool BasicPressed()

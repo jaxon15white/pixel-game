@@ -4,57 +4,83 @@ using System.IO;
 using UnityEngine;
 
 /// <summary>
-/// One saved game: everything the player keeps between sessions.
+/// One saved game: everything the player keeps between sessions
+/// (Q7: tokens, wands, areas, hearts, abilities, purchases, bosses).
 /// </summary>
 [Serializable]
 public class SaveData
 {
     public string heroName = "";
+    public int difficulty = 1;
     public int tokens;
     public int maxHealth = 5;
+    public int maxEnergy = 3;
+    public int heartFragments;
     public string equippedWandId = "basic";
     public List<string> ownedWandIds = new List<string>();
     public string currentArea = "meadow";
     public List<string> unlockedFlags = new List<string>();
+    public bool wandDebuffed;
+    public string deathArea = "";
+    public float deathX;
+    public float deathY;
 }
 
 /// <summary>
-/// Saves and loads the single save slot as JSON in the player's data folder
+/// Four save slots (Q9), stored as JSON in the player's data folder
 /// (%USERPROFILE%\AppData\LocalLow\DefaultCompany\unity).
 /// </summary>
 public static class SaveSystem
 {
-    private static string FilePath
+    public const int SlotCount = 4;
+
+    private static string SlotPath(int slot)
     {
-        get { return Path.Combine(Application.persistentDataPath, "pixelgame-save.json"); }
+        return Path.Combine(Application.persistentDataPath, "pixelgame-save-slot" + slot + ".json");
     }
 
-    public static bool HasSave()
+    public static bool HasSave(int slot)
     {
-        return File.Exists(FilePath);
+        return File.Exists(SlotPath(slot));
     }
 
-    /// <summary>Writes the current GameState to the save slot.</summary>
-    public static void Save()
+    public static bool AnySave()
+    {
+        for (int slot = 0; slot < SlotCount; slot++)
+        {
+            if (HasSave(slot)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Writes the current GameState to a slot.</summary>
+    public static void Save(int slot)
     {
         SaveData data = new SaveData();
         data.heroName = GameState.HeroName;
+        data.difficulty = GameState.Difficulty;
         data.tokens = GameState.Tokens;
         data.maxHealth = GameState.HeroMaxHealth;
+        data.maxEnergy = GameState.MaxEnergy;
+        data.heartFragments = GameState.HeartFragments;
         data.equippedWandId = GameState.EquippedWand.Id;
         data.ownedWandIds = GameState.OwnedWandIds;
         data.currentArea = GameState.CurrentArea;
         data.unlockedFlags = GameState.UnlockedFlags;
-        File.WriteAllText(FilePath, JsonUtility.ToJson(data));
+        data.wandDebuffed = GameState.WandDebuffed;
+        data.deathArea = GameState.DeathArea;
+        data.deathX = GameState.DeathPosX;
+        data.deathY = GameState.DeathPosY;
+        File.WriteAllText(SlotPath(slot), JsonUtility.ToJson(data));
     }
 
-    public static SaveData Load()
+    public static SaveData Load(int slot)
     {
-        return JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath));
+        return JsonUtility.FromJson<SaveData>(File.ReadAllText(SlotPath(slot)));
     }
 
-    public static void Delete()
+    public static void Delete(int slot)
     {
-        if (File.Exists(FilePath)) File.Delete(FilePath);
+        if (HasSave(slot)) File.Delete(SlotPath(slot));
     }
 }

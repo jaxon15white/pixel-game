@@ -1,14 +1,14 @@
 using UnityEngine;
 
 /// <summary>
-/// A bad animal: slimes, wolves, bears in the meadow; boars that charge,
-/// wasps that fly, and the boss Bramblefang in Darkling Woods. They wander
-/// their patch, chase and bite the hero, and pay out tokens when defeated.
-/// The spawner brings regular animals back; the boss stays dead (saved).
+/// The bad animals and goblins: slimes, wolves, bears in the meadow; headbutt
+/// goblins, mace goblins and bow archers in Darkling Woods; and the wand
+/// goblin that steals a third of the wand's power when the hero dies.
+/// The boss Bramblefang charges, roars for wolves, and stays defeated.
 /// </summary>
 public class Enemy : MonoBehaviour
 {
-    public enum Kind { Slime, Wolf, Bear, Boar, Wasp }
+    public enum Kind { Slime, Wolf, Bear, Boar, Wasp, Goblin, GoblinMace, GoblinArcher, WandGoblin }
 
     private const float AggroRange = 4.5f;
     private const float LeashRange = 6.5f;
@@ -18,6 +18,9 @@ public class Enemy : MonoBehaviour
     private static readonly Color HurtTint = new Color(1f, 0.4f, 0.35f, 1f);
     private static readonly Color ChargeTelegraphTint = new Color(1f, 0.9f, 0.4f);
     private static Sprite coinSprite;
+    private static Sprite heartSprite;
+    private static Sprite bagSprite;
+    private static Sprite arrowSprite;
 
     private Kind kind;
     private int maxHealth = 1;
@@ -28,11 +31,13 @@ public class Enemy : MonoBehaviour
     private float scale = 1f;
     private bool flying;
     private bool isBoss;
+    private bool canCharge;
     private string bossFlag = "";
     private string bossName = "";
     private float bossRoarTimer;
+    private float archerTimer;
 
-    // Charge behaviour (boars and the boss): 0 none, 1 telegraphing, 2 dashing.
+    // Charge behaviour: 0 none, 1 telegraphing, 2 dashing.
     private int chargeState;
     private float chargeTimer;
     private float chargeCooldown;
@@ -61,7 +66,7 @@ public class Enemy : MonoBehaviour
 
     public static Enemy Spawn(Kind kind, Vector2 position, Transform parent = null)
     {
-        string spriteName = kind.ToString().ToLower();
+        string spriteName = kind == Kind.GoblinArcher ? "goblinarcher" : kind.ToString().ToLower();
         Sprite sprite = Resources.Load<Sprite>("Sprites/" + spriteName);
         if (sprite == null)
         {
@@ -79,20 +84,48 @@ public class Enemy : MonoBehaviour
         switch (kind)
         {
             case Kind.Slime:
-                enemy.health = 1; enemy.contactDamage = 1; enemy.moveSpeed = 1.4f; enemy.tokenReward = 3; enemy.scale = 1f; enemy.flying = false;
+                enemy.health = 1; enemy.contactDamage = 1; enemy.moveSpeed = 1.4f; enemy.tokenReward = 3; enemy.scale = 1f;
                 break;
             case Kind.Wolf:
-                enemy.health = 2; enemy.contactDamage = 1; enemy.moveSpeed = 2.7f; enemy.tokenReward = 5; enemy.scale = 1f; enemy.flying = false;
+                enemy.health = 2; enemy.contactDamage = 1; enemy.moveSpeed = 2.7f; enemy.tokenReward = 5; enemy.scale = 1f;
                 break;
             case Kind.Bear:
-                enemy.health = 4; enemy.contactDamage = 2; enemy.moveSpeed = 2.1f; enemy.tokenReward = 10; enemy.scale = 2f; enemy.flying = false;
+                enemy.health = 4; enemy.contactDamage = 2; enemy.moveSpeed = 2.1f; enemy.tokenReward = 10; enemy.scale = 2f;
                 break;
             case Kind.Boar:
-                enemy.health = 3; enemy.contactDamage = 2; enemy.moveSpeed = 2.4f; enemy.tokenReward = 8; enemy.scale = 1f; enemy.flying = false;
+                enemy.health = 3; enemy.contactDamage = 2; enemy.moveSpeed = 2.4f; enemy.tokenReward = 8; enemy.scale = 1f;
+                enemy.canCharge = true;
                 break;
             case Kind.Wasp:
-                enemy.health = 1; enemy.contactDamage = 1; enemy.moveSpeed = 3.2f; enemy.tokenReward = 6; enemy.scale = 1f; enemy.flying = true;
+                enemy.health = 1; enemy.contactDamage = 1; enemy.moveSpeed = 3.2f; enemy.tokenReward = 6; enemy.scale = 1f;
+                enemy.flying = true;
                 break;
+            case Kind.Goblin:
+                enemy.health = 2; enemy.contactDamage = 2; enemy.moveSpeed = 2.6f; enemy.tokenReward = 12; enemy.scale = 1f;
+                enemy.canCharge = true; // the headbutt
+                break;
+            case Kind.GoblinMace:
+                enemy.health = 3; enemy.contactDamage = 2; enemy.moveSpeed = 2.2f; enemy.tokenReward = 14; enemy.scale = 1f;
+                break;
+            case Kind.GoblinArcher:
+                enemy.health = 2; enemy.contactDamage = 1; enemy.moveSpeed = 2f; enemy.tokenReward = 15; enemy.scale = 1f;
+                enemy.archerTimer = 1.5f;
+                break;
+            case Kind.WandGoblin:
+                enemy.health = 2; enemy.contactDamage = 1; enemy.moveSpeed = 1.6f; enemy.tokenReward = 10; enemy.scale = 1f;
+                break;
+        }
+
+        // Difficulty scaling (Q22): Easy softens animals, Hard toughens them.
+        if (GameState.Difficulty == 0)
+        {
+            enemy.health = Mathf.Max(1, Mathf.RoundToInt(enemy.health * 0.7f));
+            enemy.contactDamage = Mathf.Max(1, enemy.contactDamage - 1);
+        }
+        else if (GameState.Difficulty == 2)
+        {
+            enemy.health = Mathf.Max(1, Mathf.RoundToInt(enemy.health * 1.5f));
+            enemy.contactDamage += 1;
         }
 
         enemy.maxHealth = enemy.health;
@@ -125,6 +158,7 @@ public class Enemy : MonoBehaviour
         enemy.tokenReward = 50;
         enemy.moveSpeed = 2.4f;
         enemy.scale = 3f;
+        enemy.canCharge = true;
         enemy.transform.localScale = new Vector3(3f, 3f, 1f);
         enemy.baseColor = new Color(1f, 0.62f, 0.55f);
         enemy.spriteRenderer.color = enemy.baseColor;
@@ -155,11 +189,29 @@ public class Enemy : MonoBehaviour
                 + new Vector2(Random.Range(-0.5f, 0.5f), 0.4f + i * 0.2f));
         }
 
+        // Q13: animals sometimes drop a healing heart or a little token bag.
+        if (!isBoss)
+        {
+            if (heartSprite == null) heartSprite = Resources.Load<Sprite>("Sprites/heart");
+            if (bagSprite == null) bagSprite = Resources.Load<Sprite>("Sprites/bag");
+            float roll = Random.value;
+            if (roll < 0.10f) Pickup.Spawn(Pickup.Type.Heart, (Vector2)transform.position + new Vector2(0.3f, 0.3f), heartSprite, 0);
+            else if (roll < 0.18f) Pickup.Spawn(Pickup.Type.Tokens, (Vector2)transform.position + new Vector2(-0.3f, 0.3f), bagSprite, 3);
+        }
+
+        if (kind == Kind.WandGoblin)
+        {
+            GameState.WandDebuffed = false;
+            GameState.DeathArea = "";
+            SaveSystem.Save(GameState.CurrentSlot);
+            GameState.ShowMessage("The wand goblin pops! Your wand hums back to full power.");
+        }
+
         if (isBoss)
         {
             GameState.SetFlag(bossFlag);
             AreaManager.CurrentBoss = null;
-            SaveSystem.Save();
+            SaveSystem.Save(GameState.CurrentSlot);
             GameState.ShowMessage(bossName + " is defeated! " + tokenReward + " tokens!");
         }
         Destroy(gameObject);
@@ -202,9 +254,10 @@ public class Enemy : MonoBehaviour
         Vector2 target = wanderTarget;
         bool chasing = false;
         float currentSpeed = moveSpeed;
+        float heroDistance = float.MaxValue;
         if (hero != null)
         {
-            float heroDistance = Vector2.Distance(position, hero.position);
+            heroDistance = Vector2.Distance(position, hero.position);
             float distanceFromHome = Vector2.Distance(position, homePosition);
             float aggro = isBoss ? 7f : AggroRange;
             float leash = isBoss ? 9f : LeashRange;
@@ -215,19 +268,38 @@ public class Enemy : MonoBehaviour
             }
         }
 
-        // Boars and the boss charge: pause, telegraph, then dash.
-        bool canCharge = kind == Kind.Boar || isBoss;
+        // Archers hold their ground and shoot; they back away if the hero closes in.
+        if (kind == Kind.GoblinArcher && chasing)
+        {
+            if (arrowSprite == null) arrowSprite = Resources.Load<Sprite>("Sprites/arrow");
+            if (heroDistance < 2f)
+            {
+                target = position + (position - (Vector2)hero.position).normalized * 2f;
+            }
+            else if (heroDistance <= 6.5f)
+            {
+                target = position; // hold and shoot
+                archerTimer -= Time.deltaTime;
+                if (archerTimer <= 0f)
+                {
+                    archerTimer = 2f;
+                    Vector2 aim = ((Vector2)hero.position - position).normalized;
+                    EnemyProjectile.Spawn(arrowSprite, position + aim * 0.5f, aim, contactDamage);
+                }
+            }
+        }
+
+        // Chargers (boars, headbutt goblins, the boss) pause, telegraph, dash.
         if (canCharge && chargeState == 0)
         {
             chargeCooldown -= Time.deltaTime;
             if (chasing && hero != null && chargeCooldown <= 0f)
             {
-                float distance = Vector2.Distance(position, hero.position);
-                float range = isBoss ? 6f : 4f;
-                if (distance >= 1.5f && distance <= range)
+                float range = isBoss ? 6f : kind == Kind.Goblin ? 3f : 4f;
+                if (heroDistance >= 1.5f && heroDistance <= range)
                 {
                     chargeState = 1;
-                    chargeTimer = isBoss ? 0.6f : 0.5f;
+                    chargeTimer = isBoss ? 0.6f : kind == Kind.Goblin ? 0.45f : 0.5f;
                     chargeDirection = ((Vector2)hero.position - position).normalized;
                     spriteRenderer.color = ChargeTelegraphTint;
                 }
@@ -248,12 +320,12 @@ public class Enemy : MonoBehaviour
         else if (chargeState == 2)
         {
             chargeTimer -= Time.deltaTime;
-            currentSpeed = isBoss ? 6f : 6.5f;
+            currentSpeed = isBoss ? 6f : kind == Kind.Goblin ? 5.5f : 6.5f;
             target = position + chargeDirection * 4f;
             if (chargeTimer <= 0f)
             {
                 chargeState = 0;
-                chargeCooldown = isBoss ? 4f : 3f;
+                chargeCooldown = isBoss ? 4f : kind == Kind.Goblin ? 3.5f : 3f;
             }
         }
         else if (!chasing)

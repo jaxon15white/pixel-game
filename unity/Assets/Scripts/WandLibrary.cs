@@ -35,8 +35,8 @@ public class WandDef
 public static class WandLibrary
 {
     public static readonly WandDef Basic = new WandDef("basic", "Basic Wand",
-        "Reliable birchwood starter wand.", 1, 0.45f, 9f,
-        new Color(1f, 0.95f, 0.75f), 0, false);
+        "A birchwood wand that breathes wind.", 1, 0.45f, 9f,
+        new Color(0.85f, 0.95f, 1f), 0, false);
 
     public static readonly WandDef Ember = new WandDef("ember", "Ember Wand",
         "Hot orange bolts. Heavier hit, slower reload.", 2, 0.6f, 10f,

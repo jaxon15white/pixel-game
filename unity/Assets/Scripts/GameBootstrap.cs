@@ -1,18 +1,80 @@
 using UnityEngine;
 
 /// <summary>
-/// Builds the playable scene automatically when Play is pressed: camera,
-/// hero and companion, the current area (village or woods), the wand shop,
-/// the travel gates and the HUD. Loads the saved game if there is one, or
-/// asks for the hero's name on a fresh start. No editor scene setup needed.
+/// Builds the playable scene automatically when Play is pressed: camera, HUD,
+/// then - once a save slot is chosen - the hero, the current area (trial,
+/// village or woods), the wand shop, gates, benches and HUD. Fresh slots ask
+/// for a name and difficulty, show the intro, then start in the trial
+/// grounds (Q20). Loaded slots resume straight away.
 /// </summary>
 public static class GameBootstrap
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void BuildScene()
     {
-        ApplySaveOrDefaults();
+        DestroySceneExceptCamera();
+        Camera camera = EnsureCamera(new Vector2(20f, 12f));
+        GameHUD.Create();
 
+        if (GameState.CurrentSlot < 0)
+        {
+            GameState.ShowSlotPicker = true; // no world yet - the picker runs the show
+            return;
+        }
+        if (GameState.NeedsName || GameState.NeedsDifficulty || GameState.IntroPending)
+        {
+            return; // new-game panels; the world arrives after the intro
+        }
+        BuildWorld();
+    }
+
+    /// <summary>The player chose a save slot from the picker.</summary>
+    public static void PickSlot(int slot)
+    {
+        GameState.CurrentSlot = slot;
+        GameState.ShowSlotPicker = false;
+        GameState.SlotListDirty = true;
+
+        if (SaveSystem.HasSave(slot))
+        {
+            ApplySave(SaveSystem.Load(slot));
+            EnterWorld(GameState.CurrentArea);
+        }
+        else
+        {
+            ApplyDefaults();
+            GameState.NeedsName = true;
+            GameState.NeedsDifficulty = true;
+        }
+    }
+
+    /// <summary>Enters (or re-enters) an area, building the whole world for it.</summary>
+    public static void EnterWorld(string areaId)
+    {
+        GameState.CurrentArea = areaId;
+        DestroySceneExceptCamera();
+        if (!SaveSystem.HasSave(GameState.CurrentSlot))
+        {
+            SaveSystem.Save(GameState.CurrentSlot); // keep name and difficulty from the very start
+        }
+        BuildWorld();
+    }
+
+    /// <summary>Deletes the current slot's save and returns to the picker.</summary>
+    public static void RestartGame()
+    {
+        SaveSystem.Delete(GameState.CurrentSlot);
+        GameState.CurrentSlot = -1;
+        GameState.ShowSlotPicker = false;
+        GameState.NeedsName = false;
+        GameState.NeedsDifficulty = false;
+        GameState.IntroPending = false;
+        GameState.ConfirmDeleteSave = false;
+        BuildScene();
+    }
+
+    private static void BuildWorld()
+    {
         WorldLayout layout = WorldBuilder.ById(GameState.CurrentArea);
         Camera camera = EnsureCamera(new Vector2(layout.Bounds.width / 2f, layout.Bounds.height / 2f));
 
@@ -22,79 +84,61 @@ public static class GameBootstrap
         heroVitals.RespawnArea = "meadow";
         hero.AddComponent<HeroCombat>();
         GameState.HeroTransform = hero.transform;
+        GameState.HeroHealth = GameState.HeroMaxHealth;
+        GameState.Energy = GameState.MaxEnergy;
 
-        GameObject companion = CreateCharacter("companion", layout.HeroSpawn + new Vector2(1.1f, -0.8f), false);
-        companion.AddComponent<CompanionFollow>().Target = hero.transform;
-
-        AreaManager.Create(GameState.CurrentArea, hero.transform);
-
+        // Managers first, so the area build can hand the shop its door.
         WandShop.Create();
         GateManager.Create();
+        BenchManager.Create();
+        AreaManager.Create(GameState.CurrentArea, hero.transform);
         GameHUD.Create();
 
         CameraFollow follow = camera != null ? camera.GetComponent<CameraFollow>() : null;
         if (camera != null && follow == null) follow = camera.gameObject.AddComponent<CameraFollow>();
         if (follow != null) follow.Target = hero.transform;
 
-        if (GameState.NeedsName)
-        {
-            Debug.Log("Pixel Game - a fresh adventure. Name your hero to begin.");
-        }
-        else
-        {
-            Debug.Log("Welcome back, " + GameState.HeroName
-                + " - Arrows/WASD move, Space/J shoot, K spread, L blast, E at doors and gates.");
-        }
+        Debug.Log("Pixel Game - " + GameState.HeroName + " (" + GameState.DifficultyName(GameState.Difficulty)
+            + ") enters " + layout.DisplayName
+            + ". Arrows/WASD move, Space/J shoot, K spread, L slam, E interacts.");
     }
 
-    /// <summary>Starts a brand-new game (or reloads the save) mid-session.</summary>
-    public static void RestartGame()
+    /// <summary>Resets run state to a fresh game.</summary>
+    private static void ApplyDefaults()
     {
-        SaveSystem.Delete();
-        UnityEngine.SceneManagement.Scene activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        foreach (GameObject rootObject in activeScene.GetRootGameObjects())
-        {
-            if (rootObject.name == "Main Camera") continue;
-            Object.Destroy(rootObject);
-        }
-        BuildScene();
-    }
-
-    /// <summary>Resets run state, then applies the save file if one exists.</summary>
-    private static void ApplySaveOrDefaults()
-    {
+        GameState.Difficulty = 1;
         GameState.Tokens = 0;
         GameState.HeroMaxHealth = 5;
         GameState.HeroHealth = 5;
+        GameState.HeartFragments = 0;
+        GameState.MaxEnergy = 3;
+        GameState.Energy = 3;
         GameState.EquippedWand = WandLibrary.Basic;
         GameState.OwnedWandIds.Clear();
         GameState.OwnedWandIds.Add(WandLibrary.Basic.Id);
         GameState.UnlockedFlags.Clear();
         GameState.HeroName = "";
         GameState.CurrentArea = "meadow";
+        GameState.WandDebuffed = false;
+        GameState.DeathArea = "";
+        GameState.DeathPosX = 0f;
+        GameState.DeathPosY = 0f;
         GameState.ShopOpen = false;
-        GameState.NeedsName = false;
-        GameState.ConfirmDeleteSave = false;
         GameState.TransientMessage = "";
         GameState.TransientMessageUntil = 0f;
+    }
 
-        if (!SaveSystem.HasSave())
-        {
-            GameState.NeedsName = true;
-            return;
-        }
-
-        SaveData save = SaveSystem.Load();
-        if (save == null)
-        {
-            GameState.NeedsName = true;
-            return;
-        }
-
+    private static void ApplySave(SaveData save)
+    {
+        ApplyDefaults();
         GameState.HeroName = save.heroName;
+        GameState.Difficulty = Mathf.Clamp(save.difficulty, 0, 2);
         GameState.Tokens = save.tokens;
         GameState.HeroMaxHealth = Mathf.Clamp(save.maxHealth, 5, 10);
         GameState.HeroHealth = GameState.HeroMaxHealth;
+        GameState.MaxEnergy = Mathf.Clamp(save.maxEnergy, 3, 8);
+        GameState.Energy = GameState.MaxEnergy;
+        GameState.HeartFragments = save.heartFragments;
         if (string.IsNullOrEmpty(GameState.HeroName)) GameState.NeedsName = true;
 
         foreach (string wandId in save.ownedWandIds)
@@ -109,7 +153,21 @@ public static class GameBootstrap
         {
             GameState.SetFlag(flag);
         }
-        if (save.currentArea == "woods") GameState.CurrentArea = "woods";
+        if (save.currentArea == "woods" || save.currentArea == "trial") GameState.CurrentArea = save.currentArea;
+        GameState.WandDebuffed = save.wandDebuffed;
+        GameState.DeathArea = save.deathArea;
+        GameState.DeathPosX = save.deathX;
+        GameState.DeathPosY = save.deathY;
+    }
+
+    private static void DestroySceneExceptCamera()
+    {
+        UnityEngine.SceneManagement.Scene activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        foreach (GameObject rootObject in activeScene.GetRootGameObjects())
+        {
+            if (rootObject.name == "Main Camera") continue;
+            Object.Destroy(rootObject);
+        }
     }
 
     /// <summary>Creates one of the five exported characters at a spot. The hero
