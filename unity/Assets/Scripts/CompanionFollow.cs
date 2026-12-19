@@ -12,7 +12,7 @@ public class CompanionFollow : MonoBehaviour
 
     private void Update()
     {
-        if (Target == null || GameState.ShopOpen) return;
+        if (Target == null || GameState.GameplayPaused) return;
 
         CharacterMover self = GetComponent<CharacterMover>();
         if (self != null && CharacterMover.Selected == self) return; // being moved by hand

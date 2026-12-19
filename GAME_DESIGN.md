@@ -55,10 +55,13 @@ every wand is free; real prices arrive with the economy.
 
 - [x] **Phase 0 - Characters in Unity** *(done)*: all five characters exported as
       sprites, click-to-select, arrow-key movement.
-- [x] **Phase 1 - Core action** *(mostly done)*: the village + wilderness world,
-      camera follow, basic wand attack (projectile), slimes/wolves/bears with
-      health, death and token rewards, the Wand Shop (free while testing).
-      Still open: walk animation.
+- [x] **Phase 1 - Core action** *(done)*: village + wilderness world, camera
+      follow, the full three-move wand kit (shot / spread / blast),
+      slimes/wolves/bears with health, death and token rewards, auto-save.
+- [x] **Phase 2 - Second area** *(started)*: Darkling Woods with boars,
+      wasps, the Bramblefang boss fight (charge / roar-summons), travel
+      gates, potions and heart containers in the shop.
+      Still open: medium/special for the elemental wands, more boss variety.
 - [ ] **Phase 2 - Full combat kit**: medium + special attacks, cooldowns, monster AI
       that chases and attacks.
 - [ ] **Phase 3 - Progression**: upgrade tiers 1-6, the tier-7 evolution choice

@@ -34,19 +34,26 @@ See [GAME_DESIGN.md](GAME_DESIGN.md) for the full vision and roadmap.
 
 - **Click** a character to select it (it tints gold; the hero starts selected)
 - **Arrow keys / WASD** move the selected character (trees, houses and fences block the hero)
-- **Space / J** fire the equipped wand - hero only
-- **E** at the store door opens the Wand Shop (everything is free at the grand opening)
+- **Space / J** quick wand shot - hero only
+- **K** three-way spread shot  |  **L** big slow blast (both with cooldowns)
+- **E** at the store door opens the Wand Shop; **E** at a wooden gate travels between areas
 - **ESC** closes the shop, or deselects when clicked on empty space
+- **F9** offers to delete the save and start a brand-new game
 
 ### The world so far
 
-A small medieval village sits west of a fence line; the wilderness lies east.
-Slimes, wolves and bears roam out there and will chase and bite the hero -
-defeat them with the wand to earn **Tokens** (slime 3, wolf 5, bear 10).
-Wolves and bears that get lured too far from home turn back, and defeated
-animals return after about ten seconds. If the hearts run out, the hero
-respawns at the village well and the animals calm down. The shop sells a
-Basic, Ember and Frost wand (free for now) and previews the locked Dragon Wand.
+A new game asks for the hero's name, then saves automatically whenever the
+hero returns to the village and whenever a boss falls (the save file lives in
+`AppData\LocalLow\DefaultCompany\unity`). The village sits west of a fence
+line; the wilderness east has slimes, wolves and bears (slime 3, wolf 5,
+bear 10 tokens). Through the gate at the far east end lies **Darkling Woods**:
+dusky forests with charging boars (8) and flying wasps (6), and the boss
+**Bramblefang** - a giant bear who charges, swipes, and roars to summon
+wolves (50 tokens). Defeating him unlocks the locked road further east and is
+remembered forever. If the hearts run out, the hero respawns at the village
+well and the save keeps everything. The shop sells Basic, Ember and Frost
+wands (free while testing), Healing Potions (10 tokens), Heart Containers
+(40 tokens), and previews the locked Dragon Wand.
 
 ## Editing the characters
 

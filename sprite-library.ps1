@@ -388,4 +388,53 @@ $coin = Sprite 'Coin' @(
   '..YYYY..'
 )
 
-$Sprites = @($hero, $fox, $guide, $rival, $slime, $grass, $path, $tree, $house, $store, $well, $fence, $flower, $bear, $wolf, $spark, $heart, $coin)
+# ---- Area 2: Darkling Woods animals, and the travel gate ----
+
+$boar = Sprite 'Boar' @(
+  '..KK........KK..'
+  '..KFK......KFK..'
+  '..KFFKKKKKKFFK..'
+  '..KFFFFFFFFFFK..'
+  '..KFEFFFFFFEFK..'
+  '..KFFIWWWWIFFK..'
+  '..KFFFIIIIFFFK..'
+  '.KFFFFFFFFFFFFK.'
+  '.KFFFFFFFFFFFFK.'
+  '.KFFFK.KK.KFFFK.'
+  '.KFFFK.KK.KFFFK.'
+)
+
+$wasp = Sprite 'Wasp' @(
+  '.WW....WW.'
+  '.WWW..WWW.'
+  '..KYYYYK..'
+  '..KYEEYK..'
+  '..KKYYKK..'
+  '..KYYYYK..'
+  '..KKYYKK..'
+  '...KYYK...'
+  '....KK....'
+)
+
+$gate = Sprite 'Gate' @(
+  'BBBBBBBBBBBBBBBB'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'BBBBBBBBBBBBBBBB'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'BBBBBBBBBBBBBBBB'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'B..II..II..II..B'
+  'BBBBBBBBBBBBBBBB'
+)
+
+$Sprites = @($hero, $fox, $guide, $rival, $slime, $grass, $path, $tree, $house, $store, $well, $fence, $flower, $bear, $wolf, $spark, $heart, $coin, $boar, $wasp, $gate)

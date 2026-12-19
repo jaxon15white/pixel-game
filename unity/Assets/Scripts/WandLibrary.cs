@@ -51,4 +51,13 @@ public static class WandLibrary
         new Color(1f, 0.35f, 0.25f), 999, true);
 
     public static readonly WandDef[] All = { Basic, Ember, Frost, Dragon };
+
+    public static WandDef ById(string id)
+    {
+        foreach (WandDef wand in All)
+        {
+            if (wand.Id == id) return wand;
+        }
+        return null;
+    }
 }

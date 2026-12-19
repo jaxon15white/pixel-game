@@ -2,60 +2,119 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the playable scene automatically when Play is pressed: camera,
-/// the medieval village, the wilderness with bad animals, the hero and
-/// friends, the wand shop and the HUD. No editor scene setup is required.
+/// hero and companion, the current area (village or woods), the wand shop,
+/// the travel gates and the HUD. Loads the saved game if there is one, or
+/// asks for the hero's name on a fresh start. No editor scene setup needed.
 /// </summary>
 public static class GameBootstrap
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void BuildScene()
     {
-        Camera camera = EnsureCamera();
-        WorldLayout world = WorldBuilder.Build();
+        ApplySaveOrDefaults();
 
-        GameState.Tokens = 0;
-        GameState.HeroHealth = GameState.HeroMaxHealth;
-        GameState.EquippedWand = WandLibrary.Basic;
-        GameState.ShopOpen = false;
+        WorldLayout layout = WorldBuilder.ById(GameState.CurrentArea);
+        Camera camera = EnsureCamera(new Vector2(layout.Bounds.width / 2f, layout.Bounds.height / 2f));
 
-        GameObject hero = CreateCharacter("hero", world.HeroSpawn, true);
-        hero.AddComponent<Hero>().RespawnPoint = world.HeroSpawn;
+        GameObject hero = CreateCharacter("hero", layout.HeroSpawn, true);
+        Hero heroVitals = hero.AddComponent<Hero>();
+        heroVitals.RespawnPoint = new Vector2(10f, 13f); // the village well
+        heroVitals.RespawnArea = "meadow";
         hero.AddComponent<HeroCombat>();
         GameState.HeroTransform = hero.transform;
 
-        GameObject companion = CreateCharacter("companion", world.HeroSpawn + new Vector2(1.1f, -0.8f), false);
+        GameObject companion = CreateCharacter("companion", layout.HeroSpawn + new Vector2(1.1f, -0.8f), false);
         companion.AddComponent<CompanionFollow>().Target = hero.transform;
 
-        CreateCharacter("guide", new Vector2(15.5f, 12.8f), false);
-        CreateCharacter("rival", new Vector2(7.2f, 16.8f), false);
+        AreaManager.Create(GameState.CurrentArea, hero.transform);
 
-        WandShop.Create(world.StoreDoor);
+        WandShop.Create();
+        GateManager.Create();
+        GameHUD.Create();
 
-        EnemySpawner spawner = EnemySpawner.Create();
-        spawner.AddPoint(Enemy.Kind.Slime, new Vector2(23.5f, 13.2f));
-        spawner.AddPoint(Enemy.Kind.Slime, new Vector2(25.5f, 15.5f));
-        spawner.AddPoint(Enemy.Kind.Slime, new Vector2(24.5f, 10.5f));
-        spawner.AddPoint(Enemy.Kind.Wolf, new Vector2(27.5f, 17.5f));
-        spawner.AddPoint(Enemy.Kind.Wolf, new Vector2(29.5f, 8.5f));
-        spawner.AddPoint(Enemy.Kind.Wolf, new Vector2(33f, 13.5f));
-        spawner.AddPoint(Enemy.Kind.Bear, new Vector2(35.5f, 9f));
-        spawner.AddPoint(Enemy.Kind.Bear, new Vector2(36.5f, 19.5f));
-        spawner.AddPoint(Enemy.Kind.Bear, new Vector2(31.5f, 21f));
+        CameraFollow follow = camera != null ? camera.GetComponent<CameraFollow>() : null;
+        if (camera != null && follow == null) follow = camera.gameObject.AddComponent<CameraFollow>();
+        if (follow != null) follow.Target = hero.transform;
 
-        GameHUD.Create(world);
-
-        if (camera != null)
+        if (GameState.NeedsName)
         {
-            CameraFollow follow = camera.gameObject.AddComponent<CameraFollow>();
-            follow.Target = hero.transform;
+            Debug.Log("Pixel Game - a fresh adventure. Name your hero to begin.");
+        }
+        else
+        {
+            Debug.Log("Welcome back, " + GameState.HeroName
+                + " - Arrows/WASD move, Space/J shoot, K spread, L blast, E at doors and gates.");
+        }
+    }
+
+    /// <summary>Starts a brand-new game (or reloads the save) mid-session.</summary>
+    public static void RestartGame()
+    {
+        SaveSystem.Delete();
+        UnityEngine.SceneManagement.Scene activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        foreach (GameObject rootObject in activeScene.GetRootGameObjects())
+        {
+            if (rootObject.name == "Main Camera") continue;
+            Object.Destroy(rootObject);
+        }
+        BuildScene();
+    }
+
+    /// <summary>Resets run state, then applies the save file if one exists.</summary>
+    private static void ApplySaveOrDefaults()
+    {
+        GameState.Tokens = 0;
+        GameState.HeroMaxHealth = 5;
+        GameState.HeroHealth = 5;
+        GameState.EquippedWand = WandLibrary.Basic;
+        GameState.OwnedWandIds.Clear();
+        GameState.OwnedWandIds.Add(WandLibrary.Basic.Id);
+        GameState.UnlockedFlags.Clear();
+        GameState.HeroName = "";
+        GameState.CurrentArea = "meadow";
+        GameState.ShopOpen = false;
+        GameState.NeedsName = false;
+        GameState.ConfirmDeleteSave = false;
+        GameState.TransientMessage = "";
+        GameState.TransientMessageUntil = 0f;
+
+        if (!SaveSystem.HasSave())
+        {
+            GameState.NeedsName = true;
+            return;
         }
 
-        Debug.Log("Pixel Game village ready - move with Arrows/WASD, attack with Space/J, press E at the shop door.");
+        SaveData save = SaveSystem.Load();
+        if (save == null)
+        {
+            GameState.NeedsName = true;
+            return;
+        }
+
+        GameState.HeroName = save.heroName;
+        GameState.Tokens = save.tokens;
+        GameState.HeroMaxHealth = Mathf.Clamp(save.maxHealth, 5, 10);
+        GameState.HeroHealth = GameState.HeroMaxHealth;
+        if (string.IsNullOrEmpty(GameState.HeroName)) GameState.NeedsName = true;
+
+        foreach (string wandId in save.ownedWandIds)
+        {
+            WandDef wand = WandLibrary.ById(wandId);
+            if (wand != null) GameState.OwnWand(wand.Id);
+        }
+        WandDef equipped = WandLibrary.ById(save.equippedWandId);
+        if (equipped != null && GameState.OwnsWand(equipped.Id)) GameState.EquippedWand = equipped;
+
+        foreach (string flag in save.unlockedFlags)
+        {
+            GameState.SetFlag(flag);
+        }
+        if (save.currentArea == "woods") GameState.CurrentArea = "woods";
     }
 
     /// <summary>Creates one of the five exported characters at a spot. The hero
     /// gets a physics body so the world blocks him; friends are walk-through.</summary>
-    private static GameObject CreateCharacter(string characterName, Vector2 position, bool isHero)
+    public static GameObject CreateCharacter(string characterName, Vector2 position, bool isHero)
     {
         Sprite sprite = Resources.Load<Sprite>("Sprites/" + characterName);
         if (sprite == null)
@@ -89,7 +148,7 @@ public static class GameBootstrap
 
     /// <summary>Configures (or creates) the camera. Always sets ortho size and
     /// background so the view is right no matter which scene Play starts from.</summary>
-    private static Camera EnsureCamera()
+    private static Camera EnsureCamera(Vector2 center)
     {
         Camera camera = Camera.main;
         if (camera == null)
@@ -102,7 +161,7 @@ public static class GameBootstrap
         camera.orthographic = true;
         camera.orthographicSize = 5.625f; // 180 sprite pixels tall: whole-number zoom at 1080p
         camera.backgroundColor = new Color32(18, 20, 32, 255);
-        camera.transform.position = new Vector3(WorldBuilder.WidthTiles / 2f, WorldBuilder.HeightTiles / 2f, -10f);
+        camera.transform.position = new Vector3(center.x, center.y, -10f);
         return camera;
     }
 }

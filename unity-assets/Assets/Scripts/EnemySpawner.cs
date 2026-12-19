@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Keeps the wilderness stocked: when a bad animal dies, a new one of the
-/// same kind wanders back into the same spot a little later.
+/// Keeps an area stocked: when a regular animal dies, a new one of the same
+/// kind wanders back into the same spot a little later. Bosses are spawned
+/// once by the AreaManager, not here.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
 {
@@ -18,24 +19,31 @@ public class EnemySpawner : MonoBehaviour
     }
 
     private readonly List<SpawnPoint> points = new List<SpawnPoint>();
+    private GameObject areaRoot;
 
-    public static EnemySpawner Create()
+    public static EnemySpawner Create(GameObject parent, WorldLayout layout)
     {
-        return new GameObject("EnemySpawner").AddComponent<EnemySpawner>();
+        EnemySpawner spawner = parent.AddComponent<EnemySpawner>();
+        spawner.areaRoot = parent;
+        foreach (SpawnDef def in layout.Enemies)
+        {
+            spawner.AddPoint(def.Kind, def.Position);
+        }
+        return spawner;
     }
 
-    public void AddPoint(Enemy.Kind kind, Vector2 position)
+    private void AddPoint(Enemy.Kind kind, Vector2 position)
     {
         SpawnPoint point = new SpawnPoint();
         point.Kind = kind;
         point.Position = position;
-        point.Current = Enemy.Spawn(kind, position);
+        point.Current = Enemy.Spawn(kind, position, areaRoot != null ? areaRoot.transform : null);
         points.Add(point);
     }
 
     private void Update()
     {
-        if (GameState.ShopOpen) return;
+        if (GameState.GameplayPaused) return;
 
         foreach (SpawnPoint point in points)
         {
@@ -48,7 +56,7 @@ public class EnemySpawner : MonoBehaviour
             else if (Time.time >= point.RespawnAt)
             {
                 point.RespawnAt = -1f;
-                point.Current = Enemy.Spawn(point.Kind, point.Position);
+                point.Current = Enemy.Spawn(point.Kind, point.Position, areaRoot != null ? areaRoot.transform : null);
             }
         }
     }

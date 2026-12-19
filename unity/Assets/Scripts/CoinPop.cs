@@ -27,7 +27,7 @@ public class CoinPop : MonoBehaviour
 
     private void Update()
     {
-        if (GameState.ShopOpen) return;
+        if (GameState.GameplayPaused) return;
 
         lifetime -= Time.deltaTime;
         velocity.y -= 4f * Time.deltaTime;

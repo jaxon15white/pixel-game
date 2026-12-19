@@ -5,11 +5,18 @@ numbered; each has options and a **default** that will be used if the owner
 doesn't answer it. Once answered, answers move up into "Settled decisions"
 and become build orders.
 
-Status: DRAFT - waiting on owner answers. Coding for the afternoon session
-will be planned from this file.
+Status: owner answered Q0 on 2026-12-19. Everything else is running on its
+listed default until the owner answers; answers can override any of it later.
+
+Built from defaults on 2026-12-19 (afternoon session): auto-save + hero
+naming (Q6-Q9), Darkling Woods with boars, wasps and the Bramblefang boss
+(Q16, Q17), the three-move wand kit (Q14), potions + heart containers in
+the shop (Q10), and the delete-save panel (F9). Villager quest roles (Q19),
+elemental wand effects (Q15), and area 3 remain open.
 
 ## Settled decisions (do not re-ask)
 
+- **Q0 answered YES: work is committed and pushed to GitHub regularly.**
 - Engine: Unity 6 (C#). WebGL export is the path to a browser build.
 - Look: pixel art from ASCII sprite grids, point filtering, whole-number
   scale factors only. Single source of truth: `sprite-library.ps1`.
@@ -21,12 +28,6 @@ will be planned from this file.
   `cursor/pixel-hero-concept`. Hosting target: Cloudflare Pages.
 
 ## Open questions
-
-### 0. Source control safety
-
-- **Q0. May I commit and push all current work to GitHub right now?**
-  Everything so far exists only on this PC. **Default: yes, commit and push
-  before the afternoon session starts.**
 
 ### A. World and levels
 

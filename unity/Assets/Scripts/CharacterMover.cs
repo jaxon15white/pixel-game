@@ -65,7 +65,7 @@ public class CharacterMover : MonoBehaviour
     private void Update()
     {
         if (Selected != this) return;
-        if (GameState.ShopOpen) return;
+        if (GameState.GameplayPaused) return;
 
         Vector2 direction = ReadMovementInput();
         if (direction.sqrMagnitude > 0f)

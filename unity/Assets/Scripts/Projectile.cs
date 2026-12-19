@@ -15,10 +15,13 @@ public class Projectile : MonoBehaviour
     private float lifetime;
     private Collider2D shooter;
 
-    public static void Spawn(Sprite sprite, Vector2 position, Vector2 direction, WandDef wand, Collider2D shooter)
+    public static void Spawn(Sprite sprite, Vector2 position, Vector2 direction, WandDef wand,
+        Collider2D shooter, float scale = 1f, int damageOverride = 0, float speedOverride = 0f,
+        float lifetimeOverride = 0f)
     {
         GameObject bolt = new GameObject("WandBolt");
         bolt.transform.position = position;
+        bolt.transform.localScale = new Vector3(scale, scale, 1f);
         SpriteRenderer renderer = bolt.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.color = wand.Tint;
@@ -26,15 +29,15 @@ public class Projectile : MonoBehaviour
 
         Projectile projectile = bolt.AddComponent<Projectile>();
         projectile.direction = direction.normalized;
-        projectile.speed = wand.ProjectileSpeed;
-        projectile.damage = wand.Damage;
-        projectile.lifetime = MaxLifetime;
+        projectile.speed = speedOverride > 0f ? speedOverride : wand.ProjectileSpeed;
+        projectile.damage = damageOverride > 0 ? damageOverride : wand.Damage;
+        projectile.lifetime = lifetimeOverride > 0f ? lifetimeOverride : MaxLifetime;
         projectile.shooter = shooter;
     }
 
     private void Update()
     {
-        if (GameState.ShopOpen) return;
+        if (GameState.GameplayPaused) return;
 
         transform.position += (Vector3)(direction * (speed * Time.deltaTime));
         lifetime -= Time.deltaTime;

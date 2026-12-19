@@ -7,6 +7,7 @@ using UnityEngine;
 public class Hero : MonoBehaviour
 {
     public Vector2 RespawnPoint;
+    public string RespawnArea = "meadow";
 
     private const float InvulnerableTime = 0.9f;
     private static readonly Color HurtTint = new Color(1f, 0.45f, 0.4f, 1f);
@@ -23,6 +24,12 @@ public class Hero : MonoBehaviour
         baseColor = spriteRenderer.color;
     }
 
+    /// <summary>Heals the hero up to his max (used by shop potions).</summary>
+    public void Heal(int amount)
+    {
+        GameState.HeroHealth = Mathf.Min(GameState.HeroMaxHealth, GameState.HeroHealth + amount);
+    }
+
     public void TakeDamage(int amount)
     {
         if (invulnerableTimer > 0f) return;
@@ -34,14 +41,21 @@ public class Hero : MonoBehaviour
         if (GameState.HeroHealth <= 0)
         {
             GameState.HeroHealth = GameState.HeroMaxHealth;
-            if (body != null) body.position = RespawnPoint;
-            transform.position = new Vector3(RespawnPoint.x, RespawnPoint.y, 0f);
+            if (AreaManager.Instance != null)
+            {
+                AreaManager.SwitchTo(RespawnArea, RespawnPoint);
+            }
+            else
+            {
+                if (body != null) body.position = RespawnPoint;
+                transform.position = new Vector3(RespawnPoint.x, RespawnPoint.y, 0f);
+            }
         }
     }
 
     private void Update()
     {
-        if (GameState.ShopOpen) return;
+        if (GameState.GameplayPaused) return;
 
         if (invulnerableTimer > 0f)
         {

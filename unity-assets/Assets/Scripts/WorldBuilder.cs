@@ -1,25 +1,55 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Interesting spots in the world, filled in by WorldBuilder.Build().
-/// </summary>
-public class WorldLayout
+public struct SpawnDef
 {
-    public Vector2 HeroSpawn;
-    public Vector2 StoreDoor;
-    public float WildernessStartX;
-    public Rect Bounds;
+    public Enemy.Kind Kind;
+    public Vector2 Position;
+}
+
+public struct NpcDef
+{
+    public string Sprite;
+    public Vector2 Position;
+}
+
+public struct GateDef
+{
+    public Vector2 Position;
+    public string TargetArea;    // "" = the road is not built yet
+    public Vector2 Arrival;      // where the hero appears in the target area
+    public string RequiresFlag;  // "" = always open
+    public string LockedHint;
 }
 
 /// <summary>
-/// Builds the little medieval world out of sprites: grass and paths in the
-/// village west, a fence line with a gap, and a tree-scattered wilderness
-/// east where the bad animals live. Also places the invisible map border.
+/// One area of the world: its size, its doors, and what lives in it.
+/// </summary>
+public class WorldLayout
+{
+    public string Id;
+    public string DisplayName;
+    public Rect Bounds;
+    public Vector2 HeroSpawn;
+    public bool HasStore;
+    public Vector2 StoreDoor;
+    public Color GroundTint = Color.white;
+    public readonly List<SpawnDef> Enemies = new List<SpawnDef>();
+    public readonly List<NpcDef> Npcs = new List<NpcDef>();
+    public readonly List<GateDef> Gates = new List<GateDef>();
+    public SpawnDef? Boss;
+    public string BossFlag = "";
+}
+
+/// <summary>
+/// Builds an area out of sprites: ground, props, trees, gates and villagers.
+/// Two areas exist: Village Meadows (the starting map) and Darkling Woods,
+/// a dusky forest east of the gate with tougher animals and Bramblefang.
 /// </summary>
 public static class WorldBuilder
 {
-    public const int WidthTiles = 40;
-    public const int HeightTiles = 24;
+    private static WorldLayout meadow;
+    private static WorldLayout woods;
 
     public static int OrderFor(float y)
     {
@@ -27,111 +57,229 @@ public static class WorldBuilder
         return 50 - Mathf.RoundToInt(y * 2f);
     }
 
-    public static WorldLayout Build()
+    public static WorldLayout ById(string areaId)
+    {
+        if (areaId == "woods")
+        {
+            if (woods == null) woods = BuildWoodsLayout();
+            return woods;
+        }
+        if (meadow == null) meadow = BuildMeadowLayout();
+        return meadow;
+    }
+
+    /// <summary>The area the hero is in (or the meadow before the game starts).</summary>
+    public static WorldLayout ActiveLayout()
+    {
+        AreaManager area = AreaManager.Instance;
+        if (area != null && area.Layout != null) return area.Layout;
+        return ById(GameState.CurrentArea);
+    }
+
+    private static WorldLayout BuildMeadowLayout()
     {
         WorldLayout layout = new WorldLayout();
-        layout.Bounds = new Rect(0f, 0f, WidthTiles, HeightTiles);
+        layout.Id = "meadow";
+        layout.DisplayName = "Village Meadows";
+        layout.Bounds = new Rect(0f, 0f, 40f, 24f);
         layout.HeroSpawn = new Vector2(10f, 13f);
+        layout.HasStore = true;
         layout.StoreDoor = new Vector2(9.8f, 18.4f);
-        layout.WildernessStartX = 21f;
+
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Slime, Position = new Vector2(23.5f, 13.2f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Slime, Position = new Vector2(25.5f, 15.5f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Slime, Position = new Vector2(24.5f, 10.5f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(27.5f, 17.5f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(29.5f, 8.5f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(33f, 13.5f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Bear, Position = new Vector2(35.5f, 9f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Bear, Position = new Vector2(36.5f, 19.5f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Bear, Position = new Vector2(31.5f, 21f) });
+
+        layout.Npcs.Add(new NpcDef { Sprite = "guide", Position = new Vector2(15.5f, 12.8f) });
+        layout.Npcs.Add(new NpcDef { Sprite = "rival", Position = new Vector2(7.2f, 16.8f) });
+
+        layout.Gates.Add(new GateDef
+        {
+            Position = new Vector2(38.6f, 13f),
+            TargetArea = "woods",
+            Arrival = new Vector2(2.5f, 13.5f)
+        });
+        return layout;
+    }
+
+    private static WorldLayout BuildWoodsLayout()
+    {
+        WorldLayout layout = new WorldLayout();
+        layout.Id = "woods";
+        layout.DisplayName = "Darkling Woods";
+        layout.Bounds = new Rect(0f, 0f, 44f, 26f);
+        layout.HeroSpawn = new Vector2(2.5f, 13.5f);
+        layout.GroundTint = new Color(0.62f, 0.68f, 0.85f);
+
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Boar, Position = new Vector2(12f, 8f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Boar, Position = new Vector2(17f, 19f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(20f, 10f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(25f, 17f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(28f, 6f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(22f, 21f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(31f, 11f) });
+
+        layout.Boss = new SpawnDef { Kind = Enemy.Kind.Bear, Position = new Vector2(35f, 13.5f) };
+        layout.BossFlag = "bramblefang";
+
+        layout.Gates.Add(new GateDef
+        {
+            Position = new Vector2(1.4f, 13.5f),
+            TargetArea = "meadow",
+            Arrival = new Vector2(37.4f, 13f)
+        });
+        layout.Gates.Add(new GateDef
+        {
+            Position = new Vector2(42.4f, 13f),
+            TargetArea = "",
+            RequiresFlag = "bramblefang",
+            LockedHint = "Bramblefang guards the road east - defeat him first!"
+        });
+        return layout;
+    }
+
+    /// <summary>Builds the whole area under one root GameObject and returns it.</summary>
+    public static GameObject PopulateArea(WorldLayout layout)
+    {
+        GameObject root = new GameObject("AreaRoot");
+        bool village = layout.Id == "meadow";
+        int width = (int)layout.Bounds.width;
+        int height = (int)layout.Bounds.height;
 
         Sprite grass = Load("grass");
         Sprite path = Load("path");
         Sprite tree = Load("tree");
-        Sprite house = Load("house");
-        Sprite store = Load("store");
-        Sprite well = Load("well");
-        Sprite fence = Load("fence");
+        Sprite gate = Load("gate");
         Sprite flower = Load("flower");
+        Sprite house = village ? Load("house") : null;
+        Sprite store = village ? Load("store") : null;
+        Sprite well = village ? Load("well") : null;
+        Sprite fence = village ? Load("fence") : null;
 
-        // Ground: grass everywhere, dirt path cross through the village
-        // continuing east into the wilderness.
+        // Ground: grass everywhere, a dirt path through the middle.
         GameObject ground = new GameObject("Ground");
-        for (int y = 0; y < HeightTiles; y++)
+        ground.transform.SetParent(root.transform);
+        for (int y = 0; y < height; y++)
         {
-            for (int x = 0; x < WidthTiles; x++)
+            for (int x = 0; x < width; x++)
             {
-                bool onPath = (x >= 9 && x <= 10 && y >= 2 && y <= 18)
-                    || (y >= 12 && y <= 13 && x >= 2 && x <= 31);
+                bool onPath = village
+                    ? (x >= 9 && x <= 10 && y >= 2 && y <= 18) || (y >= 12 && y <= 13 && x >= 2 && x <= 31)
+                    : (y >= 13 && y <= 14 && x >= 1 && x <= 30);
                 Sprite tile = onPath ? path : grass;
                 GameObject cell = new GameObject("tile");
                 cell.transform.SetParent(ground.transform);
                 cell.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
                 SpriteRenderer renderer = cell.AddComponent<SpriteRenderer>();
                 renderer.sprite = tile;
+                renderer.color = layout.GroundTint;
                 renderer.sortingOrder = 0;
 
-                // Deterministic flower sprinkle on plain grass.
-                if (!onPath && flower != null && x > 1 && x < WidthTiles - 2
-                    && (x * 7 + y * 13) % 19 == 3)
+                if (!onPath && flower != null && x > 1 && x < width - 2 && (x * 7 + y * 13) % 19 == 3)
                 {
                     GameObject blossom = new GameObject("flower");
                     blossom.transform.SetParent(ground.transform);
                     blossom.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
                     SpriteRenderer flowerRenderer = blossom.AddComponent<SpriteRenderer>();
                     flowerRenderer.sprite = flower;
+                    flowerRenderer.color = layout.GroundTint;
                     flowerRenderer.sortingOrder = 1;
                 }
             }
         }
 
-        // Buildings (drawn at 2x so they loom over the hero; integer scale
-        // keeps the pixels square). Colliders cover the walkable lower part.
-        PlaceProp("Store", store, new Vector2(9.8f, 20.6f), 2f, new Vector2(3.6f, 1.7f), new Vector2(0f, -0.75f));
-        PlaceProp("HouseA", house, new Vector2(15.5f, 20.2f), 2f, new Vector2(2.9f, 1.5f), new Vector2(0f, -0.6f));
-        PlaceProp("HouseB", house, new Vector2(5.0f, 8.0f), 2f, new Vector2(2.9f, 1.5f), new Vector2(0f, -0.6f));
-        PlaceProp("Well", well, new Vector2(14f, 14.6f), 2f, new Vector2(2f, 1.2f), new Vector2(0f, -0.6f));
-
-        // Village trees.
-        PlaceProp("Tree", tree, new Vector2(3.5f, 17f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
-        PlaceProp("Tree", tree, new Vector2(18f, 16.5f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
-        PlaceProp("Tree", tree, new Vector2(3f, 4f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
-        PlaceProp("Tree", tree, new Vector2(17.5f, 3.5f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
-
-        // Fence line between village and wilderness, with a gap on the path.
-        if (fence != null)
+        if (village)
         {
-            float[] southYs = { 2.25f, 3.75f, 5.25f, 6.75f, 8.25f, 9.75f };
-            float[] northYs = { 15.75f, 17.25f, 18.75f, 20.25f, 21.75f };
-            foreach (float fy in southYs) PlaceProp("Fence", fence, new Vector2(21.5f, fy), 2f, Vector2.zero, Vector2.zero);
-            foreach (float fy in northYs) PlaceProp("Fence", fence, new Vector2(21.5f, fy), 2f, Vector2.zero, Vector2.zero);
-            AddBox("FenceWallSouth", new Vector2(21.5f, 6f), new Vector2(0.4f, 9.4f));
-            AddBox("FenceWallNorth", new Vector2(21.5f, 18.75f), new Vector2(0.4f, 7.6f));
-        }
+            PlaceProp(root, "Store", store, new Vector2(9.8f, 20.6f), 2f, new Vector2(3.6f, 1.7f), new Vector2(0f, -0.75f));
+            PlaceProp(root, "HouseA", house, new Vector2(15.5f, 20.2f), 2f, new Vector2(2.9f, 1.5f), new Vector2(0f, -0.6f));
+            PlaceProp(root, "HouseB", house, new Vector2(5.0f, 8.0f), 2f, new Vector2(2.9f, 1.5f), new Vector2(0f, -0.6f));
+            PlaceProp(root, "Well", well, new Vector2(14f, 14.6f), 2f, new Vector2(2f, 1.2f), new Vector2(0f, -0.6f));
 
-        // Wilderness tree scatter (deterministic, keeps off the path).
-        for (int gx = 24; gx <= 38; gx += 2)
-        {
-            for (int gy = 2; gy <= 21; gy += 2)
+            PlaceProp(root, "Tree", tree, new Vector2(3.5f, 17f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
+            PlaceProp(root, "Tree", tree, new Vector2(18f, 16.5f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
+            PlaceProp(root, "Tree", tree, new Vector2(3f, 4f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
+            PlaceProp(root, "Tree", tree, new Vector2(17.5f, 3.5f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
+
+            if (fence != null)
             {
-                if ((gx * 31 + gy * 17) % 5 != 0) continue;
-                if (gy >= 11 && gy <= 14) continue; // keep the east path clear
-                PlaceProp("Tree", tree, new Vector2(gx + 0.5f, gy + 0.5f), 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
+                float[] southYs = { 2.25f, 3.75f, 5.25f, 6.75f, 8.25f, 9.75f };
+                float[] northYs = { 15.75f, 17.25f, 18.75f, 20.25f, 21.75f };
+                foreach (float fy in southYs) PlaceProp(root, "Fence", fence, new Vector2(21.5f, fy), 2f, Vector2.zero, Vector2.zero);
+                foreach (float fy in northYs) PlaceProp(root, "Fence", fence, new Vector2(21.5f, fy), 2f, Vector2.zero, Vector2.zero);
+                AddBox(root, "FenceWallSouth", new Vector2(21.5f, 6f), new Vector2(0.4f, 9.4f));
+                AddBox(root, "FenceWallNorth", new Vector2(21.5f, 18.75f), new Vector2(0.4f, 7.6f));
+            }
+        }
+        else
+        {
+            // Darkling Woods: denser tree scatter with clearances around the
+            // path, the boss clearing, the gates and the animal spawn points.
+            for (int gx = 2; gx <= width - 2; gx += 2)
+            {
+                for (int gy = 2; gy <= height - 2; gy += 2)
+                {
+                    if ((gx * 31 + gy * 17) % 4 != 0) continue;
+                    if (gy >= 13 && gy <= 14) continue;
+                    Vector2 position = new Vector2(gx + 0.5f, gy + 0.5f);
+                    if (TooClose(position, layout)) continue;
+                    PlaceProp(root, "Tree", tree, position, 2f, new Vector2(0.7f, 0.6f), new Vector2(0f, -1.1f));
+                }
             }
         }
 
-        // Forest border all around the map (visual; the walls do the blocking).
+        // Travel gates (walk up and press E; the map walls stop you behind them).
+        for (int i = 0; i < layout.Gates.Count; i++)
+        {
+            PlaceProp(root, "Gate" + i, gate, layout.Gates[i].Position, 2f, Vector2.zero, Vector2.zero);
+        }
+
+        // Villagers belong to their area and travel with it.
+        foreach (NpcDef npc in layout.Npcs)
+        {
+            GameObject character = GameBootstrap.CreateCharacter(npc.Sprite, npc.Position, false);
+            character.transform.SetParent(root.transform);
+        }
+
+        // Forest border and invisible walls.
         if (tree != null)
         {
-            for (int x = 0; x < WidthTiles; x++)
+            for (int x = 0; x < width; x++)
             {
-                PlaceProp("TreeBorder", tree, new Vector2(x + 0.5f, 1.4f), 2f, Vector2.zero, Vector2.zero);
-                PlaceProp("TreeBorder", tree, new Vector2(x + 0.5f, 22.6f), 2f, Vector2.zero, Vector2.zero);
+                PlaceProp(root, "TreeBorder", tree, new Vector2(x + 0.5f, 1.4f), 2f, Vector2.zero, Vector2.zero);
+                PlaceProp(root, "TreeBorder", tree, new Vector2(x + 0.5f, height - 1.4f), 2f, Vector2.zero, Vector2.zero);
             }
-            for (int y = 3; y <= 21; y += 2)
+            for (int y = 3; y <= height - 3; y += 2)
             {
-                PlaceProp("TreeBorder", tree, new Vector2(0.5f, y), 2f, Vector2.zero, Vector2.zero);
-                PlaceProp("TreeBorder", tree, new Vector2(WidthTiles - 0.5f, y), 2f, Vector2.zero, Vector2.zero);
+                PlaceProp(root, "TreeBorder", tree, new Vector2(0.5f, y), 2f, Vector2.zero, Vector2.zero);
+                PlaceProp(root, "TreeBorder", tree, new Vector2(width - 0.5f, y), 2f, Vector2.zero, Vector2.zero);
             }
         }
+        AddBox(root, "WallWest", new Vector2(-0.5f, height / 2f), new Vector2(1f, height + 4f));
+        AddBox(root, "WallEast", new Vector2(width + 0.5f, height / 2f), new Vector2(1f, height + 4f));
+        AddBox(root, "WallSouth", new Vector2(width / 2f, -0.5f), new Vector2(width + 4f, 1f));
+        AddBox(root, "WallNorth", new Vector2(width / 2f, height + 0.5f), new Vector2(width + 4f, 1f));
 
-        // Invisible walls on the map edges.
-        AddBox("WallWest", new Vector2(-0.5f, HeightTiles / 2f), new Vector2(1f, HeightTiles + 4f));
-        AddBox("WallEast", new Vector2(WidthTiles + 0.5f, HeightTiles / 2f), new Vector2(1f, HeightTiles + 4f));
-        AddBox("WallSouth", new Vector2(WidthTiles / 2f, -0.5f), new Vector2(WidthTiles + 4f, 1f));
-        AddBox("WallNorth", new Vector2(WidthTiles / 2f, HeightTiles + 0.5f), new Vector2(WidthTiles + 4f, 1f));
+        return root;
+    }
 
-        return layout;
+    private static bool TooClose(Vector2 position, WorldLayout layout)
+    {
+        if (layout.Boss.HasValue && Vector2.Distance(position, layout.Boss.Value.Position) < 4.5f) return true;
+        foreach (SpawnDef enemy in layout.Enemies)
+        {
+            if (Vector2.Distance(position, enemy.Position) < 1.5f) return true;
+        }
+        foreach (GateDef gate in layout.Gates)
+        {
+            if (Vector2.Distance(position, gate.Position) < 2.5f) return true;
+        }
+        return false;
     }
 
     private static Sprite Load(string name)
@@ -146,11 +294,12 @@ public static class WorldBuilder
 
     /// <summary>Places a prop sprite at a world position. Collider sizes are
     /// given in world units; zero size means no collider (decoration only).</summary>
-    private static void PlaceProp(string name, Sprite sprite, Vector2 center, float scale,
+    private static void PlaceProp(GameObject parent, string name, Sprite sprite, Vector2 center, float scale,
         Vector2 colliderSize, Vector2 colliderOffset)
     {
         if (sprite == null) return;
         GameObject prop = new GameObject(name);
+        prop.transform.SetParent(parent.transform);
         prop.transform.position = center;
         prop.transform.localScale = new Vector3(scale, scale, 1f);
         SpriteRenderer renderer = prop.AddComponent<SpriteRenderer>();
@@ -165,9 +314,10 @@ public static class WorldBuilder
         }
     }
 
-    private static void AddBox(string name, Vector2 center, Vector2 size)
+    private static void AddBox(GameObject parent, string name, Vector2 center, Vector2 size)
     {
         GameObject wall = new GameObject(name);
+        wall.transform.SetParent(parent.transform);
         wall.transform.position = center;
         BoxCollider2D collider = wall.AddComponent<BoxCollider2D>();
         collider.size = size;

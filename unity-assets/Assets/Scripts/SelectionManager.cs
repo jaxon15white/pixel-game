@@ -11,7 +11,7 @@ public class SelectionManager : MonoBehaviour
 {
     private void Update()
     {
-        if (GameState.ShopOpen) return;
+        if (GameState.GameplayPaused) return;
 
         if (WasClickPressed())
         {
