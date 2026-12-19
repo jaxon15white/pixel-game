@@ -87,10 +87,22 @@ public static class GameBootstrap
         GameState.HeroHealth = GameState.HeroMaxHealth;
         GameState.Energy = GameState.MaxEnergy;
 
+        // The relic gem rides on the hero's wand (Q12: relics change the look).
+        GameObject gem = new GameObject("WandGem");
+        gem.transform.SetParent(hero.transform);
+        gem.transform.localPosition = new Vector3(0.84f, -0.09f, 0f);
+        gem.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
+        SpriteRenderer gemRenderer = gem.AddComponent<SpriteRenderer>();
+        gemRenderer.sprite = Resources.Load<Sprite>("Sprites/spark");
+        gemRenderer.sortingOrder = 70;
+        gemRenderer.enabled = false;
+        gem.AddComponent<WandGem>();
+
         // Managers first, so the area build can hand the shop its door.
         WandShop.Create();
         GateManager.Create();
         BenchManager.Create();
+        GuideManager.Create();
         AreaManager.Create(GameState.CurrentArea, hero.transform);
         GameHUD.Create();
 
@@ -123,7 +135,12 @@ public static class GameBootstrap
         GameState.DeathArea = "";
         GameState.DeathPosX = 0f;
         GameState.DeathPosY = 0f;
+        GameState.WandRelicLevel = 0;
+        GameState.QuestIndex = 0;
+        GameState.QuestState = Quests.StateNone;
+        GameState.QuestRemaining = 0;
         GameState.ShopOpen = false;
+        GameState.QuestOpen = false;
         GameState.TransientMessage = "";
         GameState.TransientMessageUntil = 0f;
     }
@@ -158,6 +175,11 @@ public static class GameBootstrap
         GameState.DeathArea = save.deathArea;
         GameState.DeathPosX = save.deathX;
         GameState.DeathPosY = save.deathY;
+        GameState.WandRelicLevel = Mathf.Clamp(save.wandRelicLevel, 0, 3);
+        GameState.QuestIndex = Mathf.Clamp(save.questIndex, 0, Quests.All.Length - 1);
+        GameState.QuestState = save.questState;
+        GameState.QuestRemaining = save.questRemaining;
+        GameState.QuestOpen = false;
     }
 
     private static void DestroySceneExceptCamera()

@@ -17,14 +17,14 @@ public class Projectile : MonoBehaviour
 
     public static void Spawn(Sprite sprite, Vector2 position, Vector2 direction, WandDef wand,
         Collider2D shooter, float scale = 1f, int damageOverride = 0, float speedOverride = 0f,
-        float lifetimeOverride = 0f)
+        float lifetimeOverride = 0f, Color? tintOverride = null)
     {
         GameObject bolt = new GameObject("WandBolt");
         bolt.transform.position = position;
         bolt.transform.localScale = new Vector3(scale, scale, 1f);
         SpriteRenderer renderer = bolt.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
-        renderer.color = wand.Tint;
+        renderer.color = tintOverride ?? wand.Tint;
         renderer.sortingOrder = 60;
 
         Projectile projectile = bolt.AddComponent<Projectile>();

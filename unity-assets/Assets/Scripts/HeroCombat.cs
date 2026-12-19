@@ -31,10 +31,18 @@ public class HeroCombat : MonoBehaviour
         }
     }
 
-    /// <summary>The wand's current damage, after the death debuff (Q21).</summary>
+    /// <summary>The wand's current damage, after the death debuff (Q21) and
+    /// with each Ember Relic adding +1 (Q12).</summary>
     private static int EffectiveDamage(int baseDamage)
     {
-        return GameState.WandDebuffed ? Mathf.Max(1, Mathf.RoundToInt(baseDamage * 2f / 3f)) : baseDamage;
+        int damage = baseDamage + GameState.WandRelicLevel;
+        return GameState.WandDebuffed ? Mathf.Max(1, Mathf.RoundToInt(damage * 2f / 3f)) : damage;
+    }
+
+    /// <summary>The bolt colour shifts hotter as relic tiers climb (Q12).</summary>
+    private static Color BoltTint(WandDef wand)
+    {
+        return Color.Lerp(wand.Tint, new Color(1f, 0.25f, 0.15f), 0.3f * GameState.WandRelicLevel);
     }
 
     private void Update()
@@ -72,6 +80,7 @@ public class HeroCombat : MonoBehaviour
                 mediumTimer = MediumCooldown;
             }
         }
+        // (relic tint applied in Fire)
 
         if (specialTimer <= 0f && SpecialPressed())
         {
@@ -93,7 +102,7 @@ public class HeroCombat : MonoBehaviour
     {
         if (sparkSprite == null) return;
         Vector2 origin = (Vector2)transform.position + direction.normalized * 0.45f;
-        Projectile.Spawn(sparkSprite, origin, direction, wand, shooter, scale, damage, 0f, 0f);
+        Projectile.Spawn(sparkSprite, origin, direction, wand, shooter, scale, damage, 0f, 0f, BoltTint(wand));
     }
 
     private static bool BasicPressed()

@@ -181,6 +181,7 @@ public class Enemy : MonoBehaviour
     {
         dead = true;
         GameState.Tokens += tokenReward;
+        Quests.OnKill(kind);
         if (coinSprite == null) coinSprite = Resources.Load<Sprite>("Sprites/coin");
         int coinPops = isBoss ? 4 : 1;
         for (int i = 0; i < coinPops; i++)
@@ -213,9 +214,15 @@ public class Enemy : MonoBehaviour
             AreaManager.CurrentBoss = null;
             SaveSystem.Save(GameState.CurrentSlot);
             GameState.ShowMessage(bossName + " is defeated! " + tokenReward + " tokens!");
+
+            // Q3: the boss drops the Darkling Key - pick it up to open the road east.
+            if (keySprite == null) keySprite = Resources.Load<Sprite>("Sprites/key");
+            Pickup.Spawn(Pickup.Type.Key, (Vector2)transform.position + new Vector2(0f, 0.8f), keySprite, 0);
         }
         Destroy(gameObject);
     }
+
+    private static Sprite keySprite;
 
     private void Update()
     {

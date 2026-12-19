@@ -191,8 +191,8 @@ public static class WorldBuilder
         {
             Position = new Vector2(42.4f, 13f),
             TargetArea = "",
-            RequiresFlag = "bramblefang",
-            LockedHint = "Bramblefang guards the road east - defeat him first!"
+            RequiresFlag = "woods_key",
+            LockedHint = "The road east needs the Darkling Key - Bramblefang holds it!"
         });
         return layout;
     }

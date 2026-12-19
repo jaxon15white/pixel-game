@@ -64,11 +64,20 @@ under "Still open".
 
 ## Still open
 - Wand prices for the post-testing economy (Q11).
-- Relic design: which relics exist, what each wand tier looks like (Q12).
+- More relics and per-tier wand art (Q12) - the Ember Relic (3 tiers, +1
+  damage each, gem on the wand) is the first slice.
 - The full 7-area list, names, themes, bosses, and which area has no boss.
 - Ability list (dash? wall-jump?) and which gates need which ability.
-- Final intro text and quest list for the Guide.
+- More bounty variety for the Guide (the first cycle: goblins, wolves,
+  bears, slimes).
 - **Blockers for the end:** install the Unity WebGL module (one click in
   Unity Hub > Installs > Add modules, or install the standalone `unity`
   CLI), move a domain to Jaxon's Cloudflare account, and create a Cloudflare
   API token so builds can be connected to Pages.
+
+## Delivered slices (newest last)
+- 2026-12-19 (b): four slots, difficulties, intro + trial, goblin warband,
+  wand-thief death penalty, benches, drops, energy, fragments, shockwave.
+- 2026-12-19 (c): Guide bounty quests (accept -> hunt -> claim, saved),
+  the Darkling Key dropping from Bramblefang and gating the east road,
+  and the Ember Relic (+1 damage per tier, colour-shifting gem on the wand).

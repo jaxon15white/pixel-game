@@ -1,12 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// Something a defeated animal dropped (Q13): a healing heart or a small bag
-/// of tokens. Touch it to collect; it disappears after a while.
+/// Something left on the ground (Q13, Q3): a healing heart, a small bag of
+/// tokens, or the Darkling Key from a boss. Touch it to collect; drops
+/// disappear after a while, keys wait forever.
 /// </summary>
 public class Pickup : MonoBehaviour
 {
-    public enum Type { Heart, Tokens }
+    public enum Type { Heart, Tokens, Key }
 
     private const float Lifetime = 10f;
     private const float CollectRange = 0.55f;
@@ -29,7 +30,7 @@ public class Pickup : MonoBehaviour
         Pickup pickup = drop.AddComponent<Pickup>();
         pickup.type = type;
         pickup.tokenAmount = tokenAmount;
-        pickup.lifetime = Lifetime;
+        pickup.lifetime = type == Type.Key ? float.MaxValue : Lifetime;
         pickup.bobSeed = Random.value * 10f;
     }
 
@@ -52,6 +53,12 @@ public class Pickup : MonoBehaviour
             {
                 Hero heroVitals = hero.GetComponent<Hero>();
                 if (heroVitals != null) heroVitals.Heal(1);
+            }
+            else if (type == Type.Key)
+            {
+                GameState.SetFlag("woods_key");
+                SaveSystem.Save(GameState.CurrentSlot);
+                GameState.ShowMessage("The Darkling Key! The road east is yours.");
             }
             else
             {

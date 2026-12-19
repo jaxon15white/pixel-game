@@ -13,6 +13,7 @@ public class GameHUD : MonoBehaviour
     private Texture2D coinTexture;
     private GUIStyle centeredStyle;
     private GUIStyle bigStyle;
+    private GUIStyle wrapStyle;
     private string nameInput = "";
     private readonly List<SaveData> slotCache = new List<SaveData>();
 
@@ -61,6 +62,7 @@ public class GameHUD : MonoBehaviour
         }
 
         if (GameState.ConfirmDeleteSave) DrawDeletePanel();
+        if (GameState.QuestOpen) DrawQuestPanel();
 
         DrawHearts();
         DrawEnergy();
@@ -225,6 +227,49 @@ public class GameHUD : MonoBehaviour
             GameState.TransientMessage, Centered());
     }
 
+    private void DrawQuestPanel()
+    {
+        Rect rect = new Rect((Screen.width - 460f) / 2f, (Screen.height - 240f) / 2f, 460f, 240f);
+        GUI.Box(rect, "The Elder Guide");
+
+        Quests.Def bounty = Quests.Current();
+        float y = rect.y + 40f;
+        if (GameState.QuestState == Quests.StateNone)
+        {
+            GUI.Label(new Rect(rect.x + 20f, y, 420f, 40f), "\"" + bounty.Text + "\"", Wrap());
+            GUI.Label(new Rect(rect.x + 20f, y + 52f, 420f, 22f), "Reward: " + bounty.Reward + " tokens.");
+            if (GUI.Button(new Rect(rect.x + 150f, y + 92f, 160f, 30f), "Accept bounty"))
+            {
+                Quests.Accept();
+            }
+        }
+        else if (GameState.QuestState == Quests.StateAccepted)
+        {
+            GUI.Label(new Rect(rect.x + 20f, y, 420f, 40f),
+                "The bounty stands: " + GameState.QuestRemaining + " more "
+                + Quests.TargetName(bounty) + " to defeat.", Wrap());
+            GUI.Label(new Rect(rect.x + 20f, y + 52f, 420f, 22f), "Come back when it is done.");
+        }
+        else
+        {
+            GUI.Label(new Rect(rect.x + 20f, y, 420f, 40f),
+                "You fulfilled the bounty! Take your earned tokens.", Wrap());
+            if (GUI.Button(new Rect(rect.x + 140f, y + 92f, 180f, 30f), "Claim " + bounty.Reward + " tokens"))
+            {
+                Quests.Claim();
+            }
+        }
+
+        GUI.Label(new Rect(rect.x + 20f, rect.yMax - 34f, 420f, 22f),
+            "Tokens: " + GameState.Tokens + "   Press E or Esc to close.");
+    }
+
+    private GUIStyle Wrap()
+    {
+        if (wrapStyle == null) wrapStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
+        return wrapStyle;
+    }
+
     private void DrawHint()
     {
         string hint = ComputeHint();
@@ -259,6 +304,13 @@ public class GameHUD : MonoBehaviour
             if (area.Layout.HasStore && Vector2.Distance(position, area.Layout.StoreDoor) <= 2.2f)
             {
                 return "Press E to open the Wand Shop - grand opening, everything free!";
+            }
+            foreach (NpcDef npc in area.Layout.Npcs)
+            {
+                if (npc.Sprite == "guide" && Vector2.Distance(position, npc.Position) <= 1.8f)
+                {
+                    return "Press E to speak with the Guide.";
+                }
             }
         }
 

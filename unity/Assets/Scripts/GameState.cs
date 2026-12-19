@@ -28,6 +28,11 @@ public static class GameState
     public static string DeathArea = "";   // where the wand goblin waits
     public static float DeathPosX;
     public static float DeathPosY;
+    public static int WandRelicLevel;      // Ember Relics owned (Q12): +1 damage each
+
+    public static int QuestIndex;          // which bounty the Guide is offering
+    public static int QuestState;          // 0 none, 1 accepted, 2 ready to claim
+    public static int QuestRemaining;
 
     public static Transform HeroTransform;
 
@@ -37,6 +42,7 @@ public static class GameState
     public static bool IntroPending;
     public static bool ConfirmDeleteSave;
     public static bool ShopOpen;
+    public static bool QuestOpen;
     public static bool SlotListDirty = true;
 
     /// <summary>A short message shown over the HUD, until TransientMessageUntil.</summary>
@@ -52,7 +58,7 @@ public static class GameState
     /// <summary>True while any menu or panel should freeze gameplay.</summary>
     public static bool GameplayPaused
     {
-        get { return ShowSlotPicker || NeedsName || NeedsDifficulty || IntroPending || ConfirmDeleteSave || ShopOpen; }
+        get { return ShowSlotPicker || NeedsName || NeedsDifficulty || IntroPending || ConfirmDeleteSave || ShopOpen || QuestOpen; }
     }
 
     public static string DifficultyName(int difficulty)

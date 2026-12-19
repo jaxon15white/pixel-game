@@ -24,6 +24,10 @@ public class SaveData
     public string deathArea = "";
     public float deathX;
     public float deathY;
+    public int wandRelicLevel;
+    public int questIndex;
+    public int questState;
+    public int questRemaining;
 }
 
 /// <summary>
@@ -71,6 +75,10 @@ public static class SaveSystem
         data.deathArea = GameState.DeathArea;
         data.deathX = GameState.DeathPosX;
         data.deathY = GameState.DeathPosY;
+        data.wandRelicLevel = GameState.WandRelicLevel;
+        data.questIndex = GameState.QuestIndex;
+        data.questState = GameState.QuestState;
+        data.questRemaining = GameState.QuestRemaining;
         File.WriteAllText(SlotPath(slot), JsonUtility.ToJson(data));
     }
 

@@ -14,6 +14,7 @@ public class WandShop : MonoBehaviour
     private const int EnergyCharmPrice = 30;
     private const int MaxHearts = 10;
     private const int MaxEnergyCap = 8;
+    private const int MaxRelicLevel = 3;
     private const float DoorPromptRange = 2.2f;
 
     public static WandShop Instance;
@@ -95,6 +96,18 @@ public class WandShop : MonoBehaviour
             GameState.MaxEnergy >= MaxEnergyCap ? "Maxed" : "Buy"))
         {
             BuyEnergyCharm();
+        }
+
+        y += 46f;
+        int relicPrice = RelicPrice();
+        DrawItemRow(rect, y, "Ember Relic",
+            "Fuses into the wand: +1 damage and a hotter gem. (Relic tier "
+            + GameState.WandRelicLevel + "/" + MaxRelicLevel + ")",
+            relicPrice + " tokens");
+        if (GUI.Button(new Rect(rect.x + 380f, y + 8f, 120f, 26f),
+            GameState.WandRelicLevel >= MaxRelicLevel ? "Maxed" : "Buy"))
+        {
+            BuyRelic(relicPrice);
         }
 
         GUI.Label(new Rect(rect.x + 16f, rect.yMax - 30f, 488f, 22f),
@@ -200,6 +213,25 @@ public class WandShop : MonoBehaviour
         GameState.MaxEnergy += 1;
         GameState.Energy += 1;
         SaveSystem.Save(GameState.CurrentSlot);
+    }
+
+    private int RelicPrice()
+    {
+        return 60 * (GameState.WandRelicLevel + 1);
+    }
+
+    private void BuyRelic(int price)
+    {
+        if (GameState.WandRelicLevel >= MaxRelicLevel) return;
+        if (GameState.Tokens < price)
+        {
+            GameState.ShowMessage("Not enough tokens for the Ember Relic.");
+            return;
+        }
+        GameState.Tokens -= price;
+        GameState.WandRelicLevel += 1;
+        SaveSystem.Save(GameState.CurrentSlot);
+        GameState.ShowMessage("The wand's heart burns hotter! +" + GameState.WandRelicLevel + " damage.");
     }
 
     private static bool EscapePressed()
