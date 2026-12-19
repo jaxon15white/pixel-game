@@ -30,6 +30,12 @@ public class Hero : MonoBehaviour
         GameState.HeroHealth = Mathf.Min(GameState.HeroMaxHealth, GameState.HeroHealth + amount);
     }
 
+    /// <summary>Short dodge window used by the dash - bites during it do nothing.</summary>
+    public void GrantBriefInvulnerability(float duration)
+    {
+        invulnerableTimer = Mathf.Max(invulnerableTimer, duration);
+    }
+
     public void TakeDamage(int amount)
     {
         if (invulnerableTimer > 0f) return;

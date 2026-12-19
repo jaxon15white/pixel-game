@@ -296,8 +296,10 @@ public class GameHUD : MonoBehaviour
             {
                 if (Vector2.Distance(position, gate.Position) > 1.7f) continue;
                 if (gate.RequiresFlag.Length > 0 && !GameState.HasFlag(gate.RequiresFlag)) return gate.LockedHint;
+                if (gate.RequiresFlagB.Length > 0 && !GameState.HasFlag(gate.RequiresFlagB)) return gate.LockedHint;
                 if (gate.TargetArea.Length == 0) return "The road east opens in a future update. Explore!";
                 return gate.TargetArea == "woods" ? "Press E to travel to Darkling Woods"
+                    : gate.TargetArea == "thicket" ? "Press E to travel to Gustfall Thicket"
                     : gate.TargetArea == "trial" ? "Press E to return to the trial grounds"
                     : "Press E to return to the village meadows";
             }

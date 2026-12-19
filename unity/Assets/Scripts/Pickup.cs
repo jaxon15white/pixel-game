@@ -2,12 +2,12 @@ using UnityEngine;
 
 /// <summary>
 /// Something left on the ground (Q13, Q3): a healing heart, a small bag of
-/// tokens, or the Darkling Key from a boss. Touch it to collect; drops
-/// disappear after a while, keys wait forever.
+/// tokens, the Darkling Key, or an Ability Orb that teaches Dash. Touch it to
+/// collect; drops disappear after a while, keys and orbs wait forever.
 /// </summary>
 public class Pickup : MonoBehaviour
 {
-    public enum Type { Heart, Tokens, Key }
+    public enum Type { Heart, Tokens, Key, AbilityOrb }
 
     private const float Lifetime = 10f;
     private const float CollectRange = 0.55f;
@@ -25,12 +25,17 @@ public class Pickup : MonoBehaviour
         SpriteRenderer renderer = drop.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         if (type == Type.Heart) renderer.color = new Color(1f, 0.4f, 0.45f);
+        if (type == Type.AbilityOrb)
+        {
+            renderer.color = new Color(0.45f, 0.9f, 1f);
+            drop.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
+        }
         renderer.sortingOrder = 50;
 
         Pickup pickup = drop.AddComponent<Pickup>();
         pickup.type = type;
         pickup.tokenAmount = tokenAmount;
-        pickup.lifetime = type == Type.Key ? float.MaxValue : Lifetime;
+        pickup.lifetime = type == Type.Key || type == Type.AbilityOrb ? float.MaxValue : Lifetime;
         pickup.bobSeed = Random.value * 10f;
     }
 
@@ -59,6 +64,12 @@ public class Pickup : MonoBehaviour
                 GameState.SetFlag("woods_key");
                 SaveSystem.Save(GameState.CurrentSlot);
                 GameState.ShowMessage("The Darkling Key! The road east is yours.");
+            }
+            else if (type == Type.AbilityOrb)
+            {
+                GameState.SetFlag("dash");
+                SaveSystem.Save(GameState.CurrentSlot);
+                GameState.ShowMessage("You learned Dash! Press Shift or C to burst forward.");
             }
             else
             {

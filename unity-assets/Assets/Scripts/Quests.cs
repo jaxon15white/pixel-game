@@ -29,6 +29,8 @@ public static class Quests
         new Def(Enemy.Kind.Wolf, 5, 25, "Wolves stalk the meadow paths. Cull 5 of them."),
         new Def(Enemy.Kind.Bear, 3, 35, "Bears have grown bold. Cull 3 of them."),
         new Def(Enemy.Kind.Slime, 6, 20, "Slimes ooze everywhere. Clean up 6 of them."),
+        new Def(Enemy.Kind.Boar, 3, 30, "Boars thunder through Gustfall Thicket. Cull 3 of them."),
+        new Def(Enemy.Kind.Wasp, 4, 28, "Wasps dive at travelers in the thicket. Squash 4 of them."),
     };
 
     public const int StateNone = 0;

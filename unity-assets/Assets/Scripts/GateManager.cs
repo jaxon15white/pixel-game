@@ -40,16 +40,24 @@ public class GateManager : MonoBehaviour
         }
         if (!found) return;
 
-        if (nearest.RequiresFlag.Length > 0 && !GameState.HasFlag(nearest.RequiresFlag))
+        if (MissingFlag(nearest) != null)
         {
             GameState.ShowMessage(nearest.LockedHint.Length > 0 ? nearest.LockedHint : "The way is locked.");
             return;
         }
         if (nearest.TargetArea.Length == 0)
         {
-            GameState.ShowMessage("The road east opens in a future update - for now, this is the end of the woods!");
+            GameState.ShowMessage("The road east opens in a future update - for now, this is the end of the thicket!");
             return;
         }
         AreaManager.SwitchTo(nearest.TargetArea, nearest.Arrival);
+    }
+
+    /// <summary>Returns the first requirement the hero has not met yet.</summary>
+    private static string MissingFlag(GateDef gate)
+    {
+        if (gate.RequiresFlag.Length > 0 && !GameState.HasFlag(gate.RequiresFlag)) return gate.RequiresFlag;
+        if (gate.RequiresFlagB.Length > 0 && !GameState.HasFlag(gate.RequiresFlagB)) return gate.RequiresFlagB;
+        return null;
     }
 }

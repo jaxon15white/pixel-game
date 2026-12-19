@@ -58,11 +58,14 @@ every wand is free; real prices arrive with the economy.
 - [x] **Phase 1 - Core action** *(done)*: four save slots, difficulties, the
       intro + trial opening, the three-move wind wand (shot / burst /
       ground slam) with energy, save benches, token drops, death penalty.
-- [x] **Phase 2 - Second area** *(started)*: Darkling Woods with the goblin
+- [x] **Phase 2 - Second area** *(done)*: Darkling Woods with the goblin
       warband (headbutters, maces, archers), the Bramblefang boss, travel
       gates, and the shop's potions, heart fragments and energy charms.
-      Still open: relics that change wand looks (Q12), keys/abilities
-      gating areas (Q3), areas 3-7, quest list for the Guide.
+- [x] **Phase 3 - Third area + abilities** *(started)*: Gustfall Thicket
+      (no-boss area, Q17) with boars and wasps, the Dash ability learned
+      from Bramblefang's Ability Orb, two-flag gates (key + ability, Q3),
+      and Guide bounties (Q19).
+      Still open: areas 4-7, more relics (Q12), more abilities, wand prices.
 - [ ] **Phase 2 - Full combat kit**: medium + special attacks, cooldowns, monster AI
       that chases and attacks.
 - [ ] **Phase 3 - Progression**: upgrade tiers 1-6, the tier-7 evolution choice

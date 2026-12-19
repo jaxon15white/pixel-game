@@ -19,6 +19,15 @@ public class CharacterMover : MonoBehaviour
     private Rigidbody2D body;
     private Vector2 facing = new Vector2(0f, -1f);
 
+    // Dash (Q3): learned from the Ability Orb, bursts forward, shrugs off bites.
+    private const float DashSpeed = 14f;
+    private const float DashDuration = 0.16f;
+    private const float DashCooldown = 1.2f;
+    private const float DashInvulnerableTime = 0.3f;
+    private float dashTimer;
+    private float dashingTimer;
+    private Vector2 dashDirection;
+
     /// <summary>The direction this character last walked (starts facing the camera).</summary>
     public Vector2 Facing
     {
@@ -67,23 +76,54 @@ public class CharacterMover : MonoBehaviour
         if (Selected != this) return;
         if (GameState.GameplayPaused) return;
 
-        Vector2 direction = ReadMovementInput();
-        if (direction.sqrMagnitude > 0f)
+        dashTimer -= Time.deltaTime;
+
+        if (dashingTimer > 0f)
         {
-            facing = direction.normalized;
-            Vector2 delta = facing * (speed * Time.deltaTime);
-            if (body != null)
+            dashingTimer -= Time.deltaTime;
+            Vector2 dashStep = dashDirection * (DashSpeed * Time.deltaTime);
+            if (body != null) body.MovePosition(body.position + dashStep);
+            else transform.position += (Vector3)dashStep;
+        }
+        else
+        {
+            Vector2 direction = ReadMovementInput();
+            if (direction.sqrMagnitude > 0f)
             {
-                // Physics move so trees, houses and fences actually block.
-                body.MovePosition(Snap(body.position + delta));
+                facing = direction.normalized;
+                Vector2 delta = facing * (speed * Time.deltaTime);
+                if (body != null)
+                {
+                    // Physics move so trees, houses and fences actually block.
+                    body.MovePosition(Snap(body.position + delta));
+                }
+                else
+                {
+                    transform.position += (Vector3)delta;
+                }
             }
-            else
+
+            if (DashPressed() && dashTimer <= 0f && GameState.HasFlag("dash"))
             {
-                transform.position += (Vector3)delta;
+                dashDirection = facing;
+                dashingTimer = DashDuration;
+                dashTimer = DashCooldown;
+                Hero vitals = GetComponent<Hero>();
+                if (vitals != null) vitals.GrantBriefInvulnerability(DashInvulnerableTime);
             }
         }
 
         spriteRenderer.sortingOrder = WorldBuilder.OrderFor(transform.position.y);
+    }
+
+    private static bool DashPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
+        return keyboard != null && (keyboard.leftShiftKey.wasPressedThisFrame || keyboard.cKey.wasPressedThisFrame);
+#else
+        return Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.C);
+#endif
     }
 
     private static Vector2 ReadMovementInput()

@@ -66,14 +66,24 @@ under "Still open".
 - Wand prices for the post-testing economy (Q11).
 - More relics and per-tier wand art (Q12) - the Ember Relic (3 tiers, +1
   damage each, gem on the wand) is the first slice.
-- The full 7-area list, names, themes, bosses, and which area has no boss.
-- Ability list (dash? wall-jump?) and which gates need which ability.
-- More bounty variety for the Guide (the first cycle: goblins, wolves,
-  bears, slimes).
+- Ability list beyond Dash (wall-jump? double-jump?) and which gates need them.
+- Area 4-7 content: enemies, bosses, themes.
 - **Blockers for the end:** install the Unity WebGL module (one click in
   Unity Hub > Installs > Add modules, or install the standalone `unity`
   CLI), move a domain to Jaxon's Cloudflare account, and create a Cloudflare
   API token so builds can be connected to Pages.
+
+## Proposed 7-area plan (Q1/Q5/Q17) - names and themes are defaults; rename freely
+
+| # | Name | Theme | Boss | Status |
+|---|---|---|---|---|
+| 1 | Village Meadows | home base, gentle wilderness | none (safe hub) | built |
+| 2 | Darkling Woods | dusk forest, goblin warband | Bramblefang | built |
+| 3 | Gustfall Thicket | windy canyon-thicket, boars + wasps | none (Q17: some areas have no boss) | built |
+| 4 | Frostpeak Pass | snow and ice | frost boss | planned |
+| 5 | Ember Wastes | lava and ash | fire boss | planned |
+| 6 | Sunken Vault | ruins and puzzles, treasure | none (second no-boss area) | planned |
+| 7 | Dragon Sanctum | the endgame forge | final guardian | planned |
 
 ## Delivered slices (newest last)
 - 2026-12-19 (b): four slots, difficulties, intro + trial, goblin warband,
@@ -81,3 +91,7 @@ under "Still open".
 - 2026-12-19 (c): Guide bounty quests (accept -> hunt -> claim, saved),
   the Darkling Key dropping from Bramblefang and gating the east road,
   and the Ember Relic (+1 damage per tier, colour-shifting gem on the wand).
+- 2026-12-19 (d): Dash ability (Q3) taught by an Ability Orb that falls
+  beside the Darkling Key; the east gate needs key AND Dash; area 3
+  Gustfall Thicket (no boss) with boars, wasps and wolves; boar/wasp
+  bounties in the Guide's cycle.

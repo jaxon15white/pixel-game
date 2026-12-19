@@ -19,6 +19,7 @@ public struct GateDef
     public string TargetArea;    // "" = the road is not built yet
     public Vector2 Arrival;      // where the hero appears in the target area
     public string RequiresFlag;  // "" = always open
+    public string RequiresFlagB; // "" = no second requirement
     public string LockedHint;
 }
 
@@ -55,6 +56,7 @@ public static class WorldBuilder
     private static WorldLayout meadow;
     private static WorldLayout woods;
     private static WorldLayout trial;
+    private static WorldLayout thicket;
 
     public static int OrderFor(float y)
     {
@@ -73,6 +75,11 @@ public static class WorldBuilder
         {
             if (trial == null) trial = BuildTrialLayout();
             return trial;
+        }
+        if (areaId == "thicket")
+        {
+            if (thicket == null) thicket = BuildThicketLayout();
+            return thicket;
         }
         if (meadow == null) meadow = BuildMeadowLayout();
         return meadow;
@@ -190,9 +197,53 @@ public static class WorldBuilder
         layout.Gates.Add(new GateDef
         {
             Position = new Vector2(42.4f, 13f),
-            TargetArea = "",
+            TargetArea = "thicket",
+            Arrival = new Vector2(2.5f, 11.5f),
             RequiresFlag = "woods_key",
-            LockedHint = "The road east needs the Darkling Key - Bramblefang holds it!"
+            RequiresFlagB = "dash",
+            LockedHint = "The eastern road needs the Darkling Key and the lost art of Dash."
+        });
+        return layout;
+    }
+
+    /// <summary>Area 3: a wind-carved thicket with no boss (Q17) - the boars
+    /// and wasps live here, and the road further east is still being carved.</summary>
+    private static WorldLayout BuildThicketLayout()
+    {
+        WorldLayout layout = new WorldLayout();
+        layout.Id = "thicket";
+        layout.DisplayName = "Gustfall Thicket";
+        layout.Bounds = new Rect(0f, 0f, 44f, 22f);
+        layout.HeroSpawn = new Vector2(2.5f, 11.5f);
+        layout.GroundTint = new Color(0.85f, 0.95f, 0.9f);
+        layout.PathRowA = 11;
+        layout.PathRowB = 12;
+        layout.PathLength = 38;
+
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Boar, Position = new Vector2(10f, 6f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Boar, Position = new Vector2(15f, 16f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Boar, Position = new Vector2(24f, 9f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(16f, 5f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(22f, 17f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(30f, 8f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wasp, Position = new Vector2(33f, 15f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(20f, 19f) });
+        layout.Enemies.Add(new SpawnDef { Kind = Enemy.Kind.Wolf, Position = new Vector2(28f, 4f) });
+
+        layout.Benches.Add(new Vector2(4.5f, 14f));
+        layout.Benches.Add(new Vector2(34f, 9f));
+
+        layout.Gates.Add(new GateDef
+        {
+            Position = new Vector2(1.4f, 11.5f),
+            TargetArea = "woods",
+            Arrival = new Vector2(41f, 13f)
+        });
+        layout.Gates.Add(new GateDef
+        {
+            Position = new Vector2(42.4f, 11.5f),
+            TargetArea = "",
+            LockedHint = "The road east opens in a future update - this is the thicket's end, for now."
         });
         return layout;
     }

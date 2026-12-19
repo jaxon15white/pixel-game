@@ -170,7 +170,10 @@ public static class GameBootstrap
         {
             GameState.SetFlag(flag);
         }
-        if (save.currentArea == "woods" || save.currentArea == "trial") GameState.CurrentArea = save.currentArea;
+        if (save.currentArea == "woods" || save.currentArea == "trial" || save.currentArea == "thicket")
+        {
+            GameState.CurrentArea = save.currentArea;
+        }
         GameState.WandDebuffed = save.wandDebuffed;
         GameState.DeathArea = save.deathArea;
         GameState.DeathPosX = save.deathX;

@@ -21,6 +21,7 @@ public class Enemy : MonoBehaviour
     private static Sprite heartSprite;
     private static Sprite bagSprite;
     private static Sprite arrowSprite;
+    private static Sprite sparkSprite;
 
     private Kind kind;
     private int maxHealth = 1;
@@ -215,9 +216,12 @@ public class Enemy : MonoBehaviour
             SaveSystem.Save(GameState.CurrentSlot);
             GameState.ShowMessage(bossName + " is defeated! " + tokenReward + " tokens!");
 
-            // Q3: the boss drops the Darkling Key - pick it up to open the road east.
+            // Q3: the boss drops the Darkling Key and the Ability Orb that
+            // teaches Dash - key and art together open the road east.
             if (keySprite == null) keySprite = Resources.Load<Sprite>("Sprites/key");
-            Pickup.Spawn(Pickup.Type.Key, (Vector2)transform.position + new Vector2(0f, 0.8f), keySprite, 0);
+            if (sparkSprite == null) sparkSprite = Resources.Load<Sprite>("Sprites/spark");
+            Pickup.Spawn(Pickup.Type.Key, (Vector2)transform.position + new Vector2(-0.6f, 0.8f), keySprite, 0);
+            Pickup.Spawn(Pickup.Type.AbilityOrb, (Vector2)transform.position + new Vector2(0.6f, 0.8f), sparkSprite, 0);
         }
         Destroy(gameObject);
     }
