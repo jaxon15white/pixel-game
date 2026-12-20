@@ -41,6 +41,14 @@ public class CharacterMover : MonoBehaviour
         get { return facing; }
     }
 
+    /// <summary>Turns the hero toward a world direction (mouse aiming).</summary>
+    public void FaceDirection(Vector2 direction)
+    {
+        if (Mathf.Abs(direction.x) < 0.01f) return;
+        facing = new Vector2(Mathf.Sign(direction.x), 0f);
+        spriteRenderer.flipX = facing.x < 0f;
+    }
+
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();

@@ -57,9 +57,15 @@ public class HeroCombat : MonoBehaviour
         WandDef wand = GameState.EquippedWand;
         Collider2D shooter = GetComponent<Collider2D>();
 
-        if (basicTimer <= 0f && BasicPressed())
+        // Left click shoots toward the cursor (and turns the hero to face it);
+        // Space/J keeps shooting straight ahead from the keyboard.
+        bool mouseShot = MouseClicked();
+        Vector2 aim = mouseShot ? AimDirection() : mover.Facing;
+
+        if (basicTimer <= 0f && (mouseShot || BasicPressed()))
         {
-            Fire(wand, mover.Facing, 1f, EffectiveDamage(wand.Damage), shooter);
+            if (mouseShot) mover.FaceDirection(aim);
+            Fire(wand, aim, 1f, EffectiveDamage(wand.Damage), shooter);
             basicTimer = wand.AttackCooldown;
         }
 
@@ -103,6 +109,36 @@ public class HeroCombat : MonoBehaviour
         if (sparkSprite == null) return;
         Vector2 origin = (Vector2)transform.position + direction.normalized * 0.45f;
         Projectile.Spawn(sparkSprite, origin, direction, wand, shooter, scale, damage, 0f, 0f, BoltTint(wand));
+    }
+
+    /// <summary>The direction from the hero toward the mouse cursor.</summary>
+    private Vector2 AimDirection()
+    {
+        Vector3 mouse = ReadMousePosition();
+        Camera camera = Camera.main;
+        if (camera == null) return mover.Facing;
+        Vector2 aim = (Vector2)camera.ScreenToWorldPoint(mouse) - (Vector2)transform.position;
+        return aim.sqrMagnitude < 0.01f ? mover.Facing : aim.normalized;
+    }
+
+    private static Vector3 ReadMousePosition()
+    {
+#if ENABLE_INPUT_SYSTEM
+        UnityEngine.InputSystem.Mouse mouse = UnityEngine.InputSystem.Mouse.current;
+        return mouse != null ? mouse.position.ReadValue() : Vector3.zero;
+#else
+        return Input.mousePosition;
+#endif
+    }
+
+    private static bool MouseClicked()
+    {
+#if ENABLE_INPUT_SYSTEM
+        UnityEngine.InputSystem.Mouse mouse = UnityEngine.InputSystem.Mouse.current;
+        return mouse != null && mouse.leftButton.wasPressedThisFrame;
+#else
+        return Input.GetMouseButtonDown(0);
+#endif
     }
 
     private static bool BasicPressed()
