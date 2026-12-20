@@ -43,7 +43,8 @@ public class AreaManager : MonoBehaviour
 
         if (layout.Id == "trial")
         {
-            TrialWatcher.Create(CurrentAreaRoot); // spawns the two trial beasts itself
+            // The trial beasts return only while the trial is still unfinished.
+            if (!GameState.HasFlag("trial_done")) TrialWatcher.Create(CurrentAreaRoot);
         }
         else
         {

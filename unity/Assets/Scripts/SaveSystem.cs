@@ -60,6 +60,7 @@ public static class SaveSystem
     /// <summary>Writes the current GameState to a slot.</summary>
     public static void Save(int slot)
     {
+        if (slot < 0) return; // no slot chosen yet - never write a junk save
         SaveData data = new SaveData();
         data.heroName = GameState.HeroName;
         data.difficulty = GameState.Difficulty;
