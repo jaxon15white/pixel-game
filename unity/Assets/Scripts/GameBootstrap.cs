@@ -89,8 +89,10 @@ public static class GameBootstrap
         GameState.Energy = GameState.MaxEnergy;
 
         // The relic gem rides on the hero's wand (Q12: relics change the look).
+        // It hangs off the Visual child so it squashes with the animation.
+        GameObject heroVisual = hero.transform.Find("Visual").gameObject;
         GameObject gem = new GameObject("WandGem");
-        gem.transform.SetParent(hero.transform);
+        gem.transform.SetParent(heroVisual.transform);
         gem.transform.localPosition = new Vector3(0.42f, -0.1f, 0f);
         gem.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
         SpriteRenderer gemRenderer = gem.AddComponent<SpriteRenderer>();
@@ -209,7 +211,13 @@ public static class GameBootstrap
         GameObject character = new GameObject(characterName);
         character.transform.position = position;
 
-        SpriteRenderer renderer = character.AddComponent<SpriteRenderer>();
+        // The sprite lives on a Visual child: animations squash and stretch the
+        // child, while the physics collider on the root stays rock-steady, so
+        // grounding can never flicker with the animation.
+        GameObject visual = new GameObject("Visual");
+        visual.transform.SetParent(character.transform);
+        visual.transform.localPosition = Vector3.zero;
+        SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.sortingOrder = WorldBuilder.OrderFor(position.y);
 

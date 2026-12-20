@@ -20,7 +20,7 @@ public class Hero : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         baseColor = spriteRenderer.color;
     }
 

@@ -55,7 +55,7 @@ public class CharacterMover : MonoBehaviour
 
     private void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         naturalColor = spriteRenderer.color;
         body = GetComponent<Rigidbody2D>();
         solidCollider = GetComponent<BoxCollider2D>();
