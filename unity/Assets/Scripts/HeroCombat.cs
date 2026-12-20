@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Fires the equipped wand for the hero with the three-move kit (Q14):
-/// wind shot (Space/J), three wind bullets (K, costs 1 energy), and the
+/// wind shot (left click / J), three wind bullets (K, costs 1 energy), and the
 /// ground-slam shockwave (L, costs 2 energy). Dying leaves the wand weak
 /// (Q21) until the wand goblin falls. Active only while the hero is
 /// selected and no menu is open.
@@ -58,7 +58,7 @@ public class HeroCombat : MonoBehaviour
         Collider2D shooter = GetComponent<Collider2D>();
 
         // Left click shoots toward the cursor (and turns the hero to face it);
-        // Space/J keeps shooting straight ahead from the keyboard.
+        // J keeps shooting straight ahead from the keyboard; left click aims at the cursor.
         bool mouseShot = MouseClicked();
         Vector2 aim = mouseShot ? AimDirection() : mover.Facing;
 
