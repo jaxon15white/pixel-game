@@ -116,14 +116,14 @@ public class CharacterMover : MonoBehaviour
 
             if (body != null)
             {
+                // "Grounded" is deliberately strict: touching standable ground
+                // AND not moving upward. Any jump sets upward speed instantly,
+                // so a jump can never re-arm while airborne - even if the foot
+                // probe grazes a platform or prop near the top of the arc.
                 bool grounded = IsGrounded();
                 Grounded = grounded;
 
-                // One jump per touchdown: the jump re-arms only when the hero
-                // truly lands (grounded and no longer moving upward), so
-                // mashing Space cannot double-jump, and walking off a ledge
-                // grants no free air jump.
-                if (grounded && body.linearVelocity.y <= 0.05f)
+                if (grounded)
                 {
                     jumpLocked = false;
                 }
@@ -157,12 +157,13 @@ public class CharacterMover : MonoBehaviour
         spriteRenderer.sortingOrder = WorldBuilder.OrderFor(transform.position.y);
     }
 
-    /// <summary>A small probe under the feet: standing on something solid?
-    /// Only colliders on the Ground layer count, so animals (or anything else
-    /// with a collider) underneath can never re-arm a mid-air jump.</summary>
+    /// <summary>A small probe under the feet. Only colliders on the Ground
+    /// layer count, and the hero must not be moving upward - together these
+    /// make mid-air jumps impossible.</summary>
     private bool IsGrounded()
     {
         if (body == null || solidCollider == null) return false;
+        if (body.linearVelocity.y > 0.05f) return false; // rising: not grounded, full stop
         // The layer id is resolved here rather than in a field initializer:
         // Unity forbids NameToLayer during MonoBehaviour construction.
         if (groundMask < 0) groundMask = LayerMask.GetMask("Ground");
