@@ -157,24 +157,26 @@ public class CharacterMover : MonoBehaviour
         spriteRenderer.sortingOrder = WorldBuilder.OrderFor(transform.position.y);
     }
 
-    /// <summary>A small probe under the feet. Only colliders on the Ground
-    /// layer count, and the hero must not be moving upward - together these
-    /// make mid-air jumps impossible.</summary>
+    /// <summary>A small probe under the feet. Counts only solid STATIC world
+    /// geometry (ground, platforms, buildings) - never characters - and the
+    /// hero must not be moving upward. Together these make mid-air jumps
+    /// impossible without depending on any project layer settings.</summary>
     private bool IsGrounded()
     {
         if (body == null || solidCollider == null) return false;
         if (body.linearVelocity.y > 0.05f) return false; // rising: not grounded, full stop
-        // The layer id is resolved here rather than in a field initializer:
-        // Unity forbids NameToLayer during MonoBehaviour construction.
-        if (groundMask < 0) groundMask = LayerMask.GetMask("Ground");
-        int mask = groundMask != 0 ? groundMask : ~0;
         Vector2 probeCenter = body.position + new Vector2(0f, -(solidCollider.size.y / 2f) - 0.08f);
         Vector2 probeSize = new Vector2(solidCollider.size.x * 0.8f, 0.14f);
-        Collider2D hit = Physics2D.OverlapBox(probeCenter, probeSize, 0f, mask);
-        return hit != null && !hit.isTrigger;
-    }
 
-    private static int groundMask = -1; // resolved on first use
+        Collider2D[] hits = Physics2D.OverlapBoxAll(probeCenter, probeSize, 0f);
+        foreach (Collider2D hit in hits)
+        {
+            if (hit.isTrigger) continue;                    // friends and pickups
+            if (hit.attachedRigidbody != null) continue;    // anything dynamic: characters
+            return true;                                    // solid static world: standable
+        }
+        return false;
+    }
 
     private static float ReadHorizontalInput()
     {

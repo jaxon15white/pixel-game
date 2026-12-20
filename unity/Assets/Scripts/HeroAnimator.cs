@@ -66,10 +66,12 @@ public class HeroAnimator : MonoBehaviour
         }
         spriteRenderer.sprite = target;
 
-        // Takeoff stretch the moment we leave the ground; landing squash after
-        // a couple of grounded frames (so brushing a platform edge mid-fall
-        // does not fire it). Scales only the visual child - physics is steady.
+        // Takeoff stretch the moment we leave the ground; landing squash only
+        // when actually settling (touching ground AND nearly still), so
+        // falling past a platform edge never fires it. Scales only the visual
+        // child - physics is steady.
         groundedFrames = grounded ? groundedFrames + 1 : 0;
+        bool settled = grounded && body != null && Mathf.Abs(body.linearVelocity.y) <= 1f;
 
         if (!airborne && !grounded)
         {
@@ -77,7 +79,7 @@ public class HeroAnimator : MonoBehaviour
             squashTimer = 0.1f;
             SetVisualScale(0.88f, 1.14f);
         }
-        else if (airborne && groundedFrames >= LandingFrames)
+        else if (airborne && settled && groundedFrames >= LandingFrames)
         {
             airborne = false;           // landed
             squashTimer = 0.14f;
