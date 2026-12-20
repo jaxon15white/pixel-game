@@ -325,7 +325,8 @@ public static class WorldBuilder
         // Travel gates (walk up and press E; the map walls stop you behind them).
         for (int i = 0; i < layout.Gates.Count; i++)
         {
-            PlaceProp(root, "Gate" + i, gate, layout.Gates[i].Position, 2f, Vector2.zero, Vector2.zero);
+            GameObject gateProp = PlaceProp(root, "Gate" + i, gate, layout.Gates[i].Position, 2f, Vector2.zero, Vector2.zero);
+            gateProp.AddComponent<GateVisual>();
         }
 
         // Benches (Q6): press E nearby to rest and save.
@@ -455,10 +456,10 @@ public static class WorldBuilder
 
     /// <summary>Places a prop so its feet sit on the given base line (the ground
     /// top). Collider sizes are world units; zero size means decoration only.</summary>
-    private static void PlaceProp(GameObject parent, string name, Sprite sprite, Vector2 baseSpot, float scale,
+    private static GameObject PlaceProp(GameObject parent, string name, Sprite sprite, Vector2 baseSpot, float scale,
         Vector2 colliderSize, Vector2 colliderOffset)
     {
-        if (sprite == null) return;
+        if (sprite == null) return null;
         Vector2 center = new Vector2(baseSpot.x, baseSpot.y + sprite.bounds.size.y * scale / 2f);
         GameObject prop = new GameObject(name);
         prop.transform.SetParent(parent.transform);
@@ -474,6 +475,7 @@ public static class WorldBuilder
             collider.size = new Vector2(colliderSize.x / scale, colliderSize.y / scale);
             collider.offset = new Vector2(colliderOffset.x / scale, colliderOffset.y / scale);
         }
+        return prop;
     }
 
     private static void AddBox(GameObject parent, string name, Vector2 center, Vector2 size)

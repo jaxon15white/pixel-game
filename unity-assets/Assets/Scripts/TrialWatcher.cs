@@ -29,7 +29,7 @@ public class TrialWatcher : MonoBehaviour
 
         completed = true;
         GameState.SetFlag("trial_done");
-        GameState.ShowMessage("The great gate grinds open! The village awaits.");
+        GameState.ShowMessage("The great gate grinds open! Walk east and press E at the gate.");
         SaveSystem.Save(GameState.CurrentSlot);
     }
 }
