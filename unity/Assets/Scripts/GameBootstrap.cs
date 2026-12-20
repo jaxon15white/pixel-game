@@ -90,7 +90,7 @@ public static class GameBootstrap
         // The relic gem rides on the hero's wand (Q12: relics change the look).
         GameObject gem = new GameObject("WandGem");
         gem.transform.SetParent(hero.transform);
-        gem.transform.localPosition = new Vector3(0.84f, -0.09f, 0f);
+        gem.transform.localPosition = new Vector3(0.42f, -0.1f, 0f);
         gem.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
         SpriteRenderer gemRenderer = gem.AddComponent<SpriteRenderer>();
         gemRenderer.sprite = Resources.Load<Sprite>("Sprites/spark");
@@ -219,7 +219,7 @@ public static class GameBootstrap
         if (isHero)
         {
             Rigidbody2D body = character.AddComponent<Rigidbody2D>();
-            body.gravityScale = 0f;
+            body.gravityScale = 1f; // side view: the hero falls and jumps
             body.freezeRotation = true;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
         }

@@ -13,8 +13,8 @@ public class TrialWatcher : MonoBehaviour
     public static TrialWatcher Create(GameObject root)
     {
         TrialWatcher watcher = root.AddComponent<TrialWatcher>();
-        watcher.beasts.Add(Enemy.Spawn(Enemy.Kind.Wolf, new Vector2(11f, 8f), root.transform));
-        watcher.beasts.Add(Enemy.Spawn(Enemy.Kind.Bear, new Vector2(16f, 8f), root.transform));
+        watcher.beasts.Add(Enemy.Spawn(Enemy.Kind.Wolf, new Vector2(11f, WorldBuilder.GroundTop + 0.6f), root.transform));
+        watcher.beasts.Add(Enemy.Spawn(Enemy.Kind.Bear, new Vector2(16f, WorldBuilder.GroundTop + 0.7f), root.transform));
         return watcher;
     }
 

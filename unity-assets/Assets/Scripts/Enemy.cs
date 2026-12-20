@@ -37,6 +37,7 @@ public class Enemy : MonoBehaviour
     private string bossName = "";
     private float bossRoarTimer;
     private float archerTimer;
+    private float lastFacing = 1f; // side-view art faces right; flip when moving left
 
     // Charge behaviour: 0 none, 1 telegraphing, 2 dashing.
     private int chargeState;
@@ -137,7 +138,7 @@ public class Enemy : MonoBehaviour
         enemy.homePosition = position;
         enemy.wanderTarget = position;
         enemy.body = animal.AddComponent<Rigidbody2D>();
-        enemy.body.gravityScale = 0f;
+        enemy.body.gravityScale = enemy.flying ? 0f : 1f; // side view: gravity pulls everyone down but flyers
         enemy.body.freezeRotation = true;
 
         BoxCollider2D collider = animal.AddComponent<BoxCollider2D>();
@@ -274,7 +275,8 @@ public class Enemy : MonoBehaviour
             float leash = isBoss ? 9f : LeashRange;
             if (heroDistance <= aggro && distanceFromHome <= leash)
             {
-                target = hero.position;
+                // Side view: ground animals chase along the ground, flyers fly.
+                target = flying ? (Vector2)hero.position : new Vector2(hero.position.x, position.y);
                 chasing = true;
             }
         }
@@ -285,7 +287,8 @@ public class Enemy : MonoBehaviour
             if (arrowSprite == null) arrowSprite = Resources.Load<Sprite>("Sprites/arrow");
             if (heroDistance < 2f)
             {
-                target = position + (position - (Vector2)hero.position).normalized * 2f;
+                float away = Mathf.Sign(position.x - hero.position.x);
+                target = new Vector2(position.x + away * 2f, position.y);
             }
             else if (heroDistance <= 6.5f)
             {
@@ -294,8 +297,8 @@ public class Enemy : MonoBehaviour
                 if (archerTimer <= 0f)
                 {
                     archerTimer = 2f;
-                    Vector2 aim = ((Vector2)hero.position - position).normalized;
-                    EnemyProjectile.Spawn(arrowSprite, position + aim * 0.5f, aim, contactDamage);
+                    Vector2 aim = new Vector2(Mathf.Sign(hero.position.x - position.x), 0f);
+                    EnemyProjectile.Spawn(arrowSprite, position + aim * 0.6f + Vector2.up * 0.3f, aim, contactDamage);
                 }
             }
         }
@@ -307,13 +310,13 @@ public class Enemy : MonoBehaviour
             if (chasing && hero != null && chargeCooldown <= 0f)
             {
                 float range = isBoss ? 6f : kind == Kind.Goblin ? 3f : 4f;
-                if (heroDistance >= 1.5f && heroDistance <= range)
-                {
-                    chargeState = 1;
-                    chargeTimer = isBoss ? 0.6f : kind == Kind.Goblin ? 0.45f : 0.5f;
-                    chargeDirection = ((Vector2)hero.position - position).normalized;
-                    spriteRenderer.color = ChargeTelegraphTint;
-                }
+            if (heroDistance >= 1.5f && heroDistance <= range)
+            {
+                chargeState = 1;
+                chargeTimer = isBoss ? 0.6f : kind == Kind.Goblin ? 0.45f : 0.5f;
+                chargeDirection = new Vector2(Mathf.Sign(hero.position.x - position.x), 0f);
+                spriteRenderer.color = ChargeTelegraphTint;
+            }
             }
         }
 
@@ -346,18 +349,34 @@ public class Enemy : MonoBehaviour
             {
                 wanderTimer = Random.Range(1.5f, 3.5f);
                 bool idle = Random.Range(0f, 1f) < 0.35f;
-                wanderTarget = idle ? homePosition : homePosition + Random.insideUnitCircle * 1.6f;
+                wanderTarget = idle
+                    ? homePosition
+                    : new Vector2(homePosition.x + Random.Range(-1.6f, 1.6f), homePosition.y);
             }
             target = wanderTarget;
         }
 
-        Vector2 newPosition = Vector2.MoveTowards(position, target, currentSpeed * Time.deltaTime);
-        if (flying) newPosition.y += Mathf.Sin(Time.time * 5f) * 0.3f;
+        // Side-view movement: gravity owns Y, we steer X (flyers steer both).
+        Vector2 desired = Vector2.MoveTowards(position, target, currentSpeed * Time.deltaTime);
+        if (flying) desired.y += Mathf.Sin(Time.time * 5f) * 0.3f;
 
         WorldLayout layout = WorldBuilder.ActiveLayout();
-        newPosition.x = Mathf.Clamp(newPosition.x, 1f, layout.Bounds.width - 1f);
-        newPosition.y = Mathf.Clamp(newPosition.y, 1f, layout.Bounds.height - 1f);
-        body.MovePosition(flying ? newPosition : CharacterMover.Snap(newPosition));
+        desired.x = Mathf.Clamp(desired.x, 1f, layout.Bounds.width - 1f);
+        if (flying)
+        {
+            desired.y = Mathf.Clamp(desired.y, 3.6f, layout.Bounds.height - 1f);
+            body.MovePosition(desired);
+        }
+        else
+        {
+            float stepX = desired.x - position.x;
+            float vx = Mathf.Clamp(stepX / Mathf.Max(Time.deltaTime, 0.0001f), -currentSpeed, currentSpeed);
+            body.linearVelocity = new Vector2(vx, body.linearVelocity.y);
+        }
+
+        if (desired.x > position.x + 0.01f) lastFacing = 1f;
+        else if (desired.x < position.x - 0.01f) lastFacing = -1f;
+        spriteRenderer.flipX = lastFacing < 0f;
         spriteRenderer.sortingOrder = WorldBuilder.OrderFor(transform.position.y);
 
         // Bite on contact, including while charging through the hero.
