@@ -93,7 +93,7 @@ public static class GameBootstrap
         GameObject heroVisual = hero.transform.Find("Visual").gameObject;
         GameObject gem = new GameObject("WandGem");
         gem.transform.SetParent(heroVisual.transform);
-        gem.transform.localPosition = new Vector3(0.42f, -0.1f, 0f);
+        gem.transform.localPosition = new Vector3(0.8f, -0.12f, 0f);
         gem.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
         SpriteRenderer gemRenderer = gem.AddComponent<SpriteRenderer>();
         gemRenderer.sprite = Resources.Load<Sprite>("Sprites/spark");

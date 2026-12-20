@@ -129,59 +129,121 @@ function Art-Hero {
     Art-HeroFrame 'hero-jump' 'jump'
 }
 
-## The hero in four poses: idle stance, two walk frames (stride + passing),
-## and a tucked jump with a fluttering cloak. Same canvas and mask in all of
-## them, so the animator can swap sprites without any jitter.
-function Art-HeroFrame([string]$fileName, [string]$pose) {
-    $a = New-Art 16 18
+function RRectStroke($a, [float]$x, [float]$y, [float]$w, [float]$h, [float]$r, [float]$width, [System.Drawing.Color]$color) {
+    $s = $script:S
+    $X = $x * $s; $Y = $y * $s; $W = $w * $s; $H = $h * $s
+    $R = [Math]::Min($r * $s, [Math]::Min($W, $H) / 2)
+    if ($R -lt 1) { $R = 1 }
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddArc($X, $Y, 2 * $R, 2 * $R, 180, 90)
+    $p.AddArc($X + $W - 2 * $R, $Y, 2 * $R, 2 * $R, 270, 90)
+    $p.AddArc($X + $W - 2 * $R, $Y + $H - 2 * $R, 2 * $R, 2 * $R, 0, 90)
+    $p.AddArc($X, $Y + $H - 2 * $R, 2 * $R, 2 * $R, 90, 90)
+    $p.CloseFigure()
+    $pen = New-Object System.Drawing.Pen $color, ($width * $s)
+    $a.G.DrawPath($pen, $p)
+    $pen.Dispose(); $p.Dispose()
+}
 
-    # Pose table: leg lines (hip -> foot), shoe spots, cloak centre, staff tilt.
-    $legColor = Col 24 64 40
-    $l1x1 = 6.3; $l1y1 = 12.6; $l1x2 = 6.3; $l1y2 = 16.3
-    $l2x1 = 9.7; $l2y1 = 12.6; $l2x2 = 9.7; $l2y2 = 16.3
-    $cloakY = 12.2; $staffX1 = 13.8; $staffY1 = 5.4; $staffX2 = 14.0; $staffY2 = 15.6
+## The original hero design, drawn smooth (not pixelated): the tall
+## four-band figure - dark hat with a left-swept brim and a gray strap, tan
+## face, brown torso with arms, dark green legs, black shoes - and the wand
+## floating at his side. Poses: idle, two walk frames, tucked jump.
+function Art-HeroFrame([string]$fileName, [string]$pose) {
+    $a = New-Art 29 26
+
+    $Hat       = Col 38 34 48
+    $Strap     = Col 90 96 120
+    $Face      = Col 244 206 166
+    $FaceShade = Col 226 189 142
+    $Coat      = Col 122 78 46
+    $CoatDark  = Col 106 66 31
+    $Legs      = Col 18 64 40
+    $LegsDark  = Col 14 48 32
+    $Shoe      = Col 23 19 30
+    $Eye       = Col 42 33 26
+    $InkLine   = Col 36 30 40
+    $WandWood  = Col 74 42 22
+
+    # pose table
+    $lift = 0
+    $legBack = $null; $legFront = $null
+    $legsIdle = $true
+    $shoeL = @(4.1, 23.8); $shoeR = @(18.5, 23.8)
+    $armLY = 13.3; $armRY = 13.3
+    $staffX1 = 27.3; $staffY1 = 11.2; $staffX2 = 27.3; $staffY2 = 19.0
     switch ($pose) {
         'walk1' {
-            $l1x1 = 6.6; $l1y2 = 16.1; $l1x2 = 5.0
-            $l2x1 = 9.4; $l2x2 = 11.0
+            $legBack = @(7.4,18.3,10.0,18.3,7.8,23.4,5.2,23.4)
+            $legFront = @(14.6,18.3,17.2,18.3,19.4,23.4,16.8,23.4)
+            $legsIdle = $false
+            $shoeL = @(3.6,23.2); $shoeR = @(16.6,23.2)
+            $armLY = 13.8; $armRY = 12.9
         }
         'walk2' {
-            $l1x1 = 7.4; $l2x1 = 8.6; $l2x2 = 8.6
-            $cloakY = 11.9
+            $shoeL = @(8.9,23.8); $shoeR = @(15.1,23.8)
+            $lift = 0.15
+            $armLY = 12.9; $armRY = 13.8
         }
         'jump' {
-            $l1x1 = 6.9; $l1y2 = 14.6; $l1x2 = 6.1
-            $l2x1 = 9.1; $l2y2 = 14.3; $l2x2 = 10.0
-            $cloakY = 11.6
-            $staffX1 = 12.7; $staffY1 = 4.8; $staffX2 = 14.9; $staffY2 = 13.2
+            $legBack = @(7.2,18.3,10.2,18.3,9.0,21.6,6.4,21.6)
+            $legFront = @(13.4,18.3,16.2,18.3,17.6,21.2,15.0,21.2)
+            $legsIdle = $false
+            $shoeL = @(4.8,21.4); $shoeR = @(15.2,21.0)
+            $lift = 0.2
+            $armLY = 12.5; $armRY = 12.5
+            $staffX1 = 26.6; $staffY1 = 10.6; $staffX2 = 27.6; $staffY2 = 18.2
         }
     }
 
-    # legs first (the cloak hem covers their tops)
-    Line $a $l1x1 $l1y1 $l1x2 $l1y2 1.15 $legColor
-    Line $a $l2x1 $l2y1 $l2x2 $l2y2 1.15 $legColor
-    Ell $a $l1x2 ($l1y2 + 0.15) 1.05 0.65 $InkDeep
-    Ell $a $l2x2 ($l2y2 + 0.15) 1.05 0.65 $InkDeep
-
-    # cloak (with a flutter when airborne)
-    Ell $a 8 $cloakY 4.1 5.2 $Cloak
-    Ell $a 8 ($cloakY + 2.8) 3.5 2.3 $InkDeep
-    if ($pose -eq 'jump') {
-        Poly $a @(4.4,9.6,1.4,11.6,4.0,13.4) $Cloak
-        Poly $a @(11.6,9.6,14.6,11.6,12.0,13.4) $Cloak
+    # legs and shoes stand on the ground line (drawn before the body)
+    if ($legsIdle) {
+        RRect $a 6.6 18.4 15.8 5.0 0.9 $Legs
+        RRect $a 7.2 20.6 14.6 2.2 0.7 $LegsDark
+        RRect $a $shoeL[0] $shoeL[1] 6.4 2.0 0.9 $Shoe
+        RRect $a $shoeR[0] $shoeR[1] 6.4 2.0 0.9 $Shoe
+        RRectStroke $a 6.6 18.4 15.8 5.0 0.9 0.28 $InkLine
+    } else {
+        Poly $a $legBack $Legs
+        Poly $a $legFront $Legs
+        RRect $a $shoeL[0] $shoeL[1] 5.4 1.9 0.8 $Shoe
+        RRect $a $shoeR[0] $shoeR[1] 5.4 1.9 0.8 $Shoe
     }
 
-    # pale horned mask
-    Poly $a @(5.2,3.5,3.4,0.5,4.7,0.3,6.3,2.7) $Mask
-    Poly $a @(10.8,3.5,12.6,0.5,11.3,0.3,9.7,2.7) $Mask
-    Ell $a 8 5.6 4.05 4.1 $Mask
-    Ell $a 8 7.4 3.3 2.0 $MaskShade
-    Ell $a 6.7 6.3 0.6 0.95 $InkDeep
-    Ell $a 9.3 6.3 0.6 0.95 $InkDeep
+    # the upper body lifts a touch when striding or airborne
+    $a.G.TranslateTransform(0, [float](-$lift * $script:S))
 
-    # staff
-    Line $a $staffX1 $staffY1 $staffX2 $staffY2 0.4 $Wood
-    Ell $a $staffX1 ($staffY1 - 0.5) 0.5 0.5 (Col 127 216 216)
+    # torso band
+    RRect $a 2.4 12.3 24.2 5.9 1.2 $Coat
+    RRect $a 3.0 15.4 23.0 2.2 0.9 $CoatDark
+    RRectStroke $a 2.4 12.3 24.2 5.9 1.2 0.28 $InkLine
+    # arms (same brown as the torso, hanging into the legs band)
+    RRect $a 2.5 $armLY 2.9 6.3 1.0 $Coat
+    RRectStroke $a 2.5 $armLY 2.9 6.3 1.0 0.28 $InkLine
+    RRect $a 23.6 $armRY 2.9 6.3 1.0 $Coat
+    RRectStroke $a 23.6 $armRY 2.9 6.3 1.0 0.28 $InkLine
+
+    # face band with two dark eyes
+    RRect $a 6.8 6.3 12.4 5.5 1.1 $Face
+    RRect $a 7.4 9.7 11.2 1.7 0.8 $FaceShade
+    RRect $a 10.6 7.5 1.05 1.9 0.45 $Eye
+    RRect $a 14.4 7.5 1.05 1.9 0.45 $Eye
+    RRectStroke $a 6.8 6.3 12.4 5.5 1.1 0.28 $InkLine
+
+    # hat band with the left-swept brim, gray strap and adjustment holes
+    RRect $a 6.3 0.5 13.4 5.5 1.3 $Hat
+    RRect $a 0.4 1.7 6.5 2.3 1.1 $Hat
+    RRect $a 6.6 3.6 12.8 2.1 0.9 $Strap
+    Ell $a 17.9 4.3 0.24 0.24 $Eye
+    Ell $a 17.9 5.0 0.24 0.24 $Eye
+    RRectStroke $a 6.3 0.5 13.4 5.5 1.3 0.28 $InkLine
+    RRectStroke $a 0.4 1.7 6.5 2.3 1.1 0.28 $InkLine
+
+    $a.G.ResetTransform()
+
+    # the wand floats at his side and does not touch him
+    Line $a $staffX1 $staffY1 $staffX2 $staffY2 0.55 $WandWood
+    Ell $a $staffX1 $staffY1 0.4 0.4 (Col 90 54 32)
     Save-Art $a $fileName $OutputDir
 }
 

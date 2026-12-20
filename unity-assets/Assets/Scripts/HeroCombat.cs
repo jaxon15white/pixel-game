@@ -107,7 +107,7 @@ public class HeroCombat : MonoBehaviour
     private void Fire(WandDef wand, Vector2 direction, float scale, int damage, Collider2D shooter)
     {
         if (sparkSprite == null) return;
-        Vector2 origin = (Vector2)transform.position + direction.normalized * 0.45f;
+        Vector2 origin = (Vector2)transform.position + direction.normalized * 1.0f;
         Projectile.Spawn(sparkSprite, origin, direction, wand, shooter, scale, damage, 0f, 0f, BoltTint(wand));
     }
 
