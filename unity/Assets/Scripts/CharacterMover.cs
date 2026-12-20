@@ -34,6 +34,7 @@ public class CharacterMover : MonoBehaviour
     private float dashTimer;
     private float dashingTimer;
     private Vector2 dashDirection;
+    private bool jumpLocked; // set on jump, cleared on landing: no double jumps
 
     /// <summary>The direction the hero faces (+1 right, -1 left); attacks fire this way.</summary>
     public Vector2 Facing
@@ -117,9 +118,20 @@ public class CharacterMover : MonoBehaviour
             {
                 bool grounded = IsGrounded();
                 Grounded = grounded;
-                if (grounded && JumpPressed())
+
+                // One jump per touchdown: the jump re-arms only when the hero
+                // truly lands (grounded and no longer moving upward), so
+                // mashing Space cannot double-jump, and walking off a ledge
+                // grants no free air jump.
+                if (grounded && body.linearVelocity.y <= 0.05f)
+                {
+                    jumpLocked = false;
+                }
+
+                if (grounded && !jumpLocked && JumpPressed())
                 {
                     body.linearVelocity = new Vector2(body.linearVelocity.x, JumpVelocity);
+                    jumpLocked = true;
                 }
                 else if (JumpReleased() && body.linearVelocity.y > 0f)
                 {
