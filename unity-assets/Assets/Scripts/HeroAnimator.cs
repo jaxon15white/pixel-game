@@ -11,6 +11,7 @@ using UnityEngine;
 public class HeroAnimator : MonoBehaviour
 {
     private const float WalkFrameTime = 0.14f;
+    private const float SquashRecoverSpeed = 12f;
     private const int LandingFrames = 2; // grounded frames before the land squash
 
     private SpriteRenderer spriteRenderer;
