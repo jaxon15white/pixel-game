@@ -249,9 +249,19 @@ public static class WorldBuilder
         Sprite benchSprite = Load("bench");
         Sprite flower = Load("flower");
         Sprite fence = Load("fence");
+        Sprite bgTree = Load("bgtree");
         Sprite house = village ? Load("house") : null;
         Sprite store = village ? Load("store") : null;
         Sprite well = village ? Load("well") : null;
+
+        // Parallax forest wall: two layers of tall background pines filling the
+        // whole screen. They follow the camera at a fraction of its speed, so
+        // the ground under the hero scrolls faster than the woods behind it.
+        if (bgTree != null)
+        {
+            BuildBackgroundForest(root, bgTree, layout, farLayer: true);
+            BuildBackgroundForest(root, bgTree, layout, farLayer: false);
+        }
 
         // Ground strip: grass on top, dirt below, solid all the way across.
         GameObject ground = new GameObject("Ground");
@@ -359,6 +369,42 @@ public static class WorldBuilder
         renderer.sprite = sprite;
         renderer.color = tint;
         renderer.sortingOrder = 0;
+    }
+
+    /// <summary>A dense wall of tall pines planted across the whole area, drawn
+    /// behind the gameplay. The far wall is darker and hugs the camera more
+    /// closely, so it crawls; the near one is lighter and scrolls faster -
+    /// both slower than the ground the hero runs on.</summary>
+    private static void BuildBackgroundForest(GameObject root, Sprite tree, WorldLayout layout, bool farLayer)
+    {
+        float factor = farLayer ? 0.85f : 0.6f;
+        float scale = farLayer ? 7f : 8f;
+        float spacing = farLayer ? 2.2f : 3f;
+        Color tint = farLayer
+            ? new Color(0.42f, 0.52f, 0.48f)
+            : new Color(0.66f, 0.78f, 0.72f);
+        int sortOrder = farLayer ? -20 : -10;
+
+        GameObject layer = new GameObject(farLayer ? "BgTreesFar" : "BgTreesNear");
+        layer.transform.SetParent(root.transform);
+        ParallaxLayer parallax = layer.AddComponent<ParallaxLayer>();
+        parallax.FollowFactor = factor;
+
+        // Wider than the map on both sides so the strip still covers the
+        // screen no matter where the parallax factor has carried it.
+        for (float x = -16f; x <= layout.Bounds.width + 16f; x += spacing)
+        {
+            // A steady stagger so the wall reads as a forest, not a fence.
+            float jitter = ((int)(x * 10) % 7) * 0.06f;
+            GameObject pine = new GameObject("pine");
+            pine.transform.SetParent(layer.transform);
+            pine.transform.position = new Vector3(x + jitter, GroundTop, 0f);
+            pine.transform.localScale = new Vector3(scale, scale, 1f);
+            SpriteRenderer renderer = pine.AddComponent<SpriteRenderer>();
+            renderer.sprite = tree;
+            renderer.color = tint;
+            renderer.sortingOrder = sortOrder;
+        }
     }
 
     /// <summary>A one-way platform: jump up through it, land on top.</summary>

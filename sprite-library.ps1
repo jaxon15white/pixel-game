@@ -519,4 +519,33 @@ $key = Sprite 'Key' @(
   '.......YYY'
 )
 
-$Sprites = @($hero, $fox, $guide, $rival, $slime, $grass, $path, $tree, $house, $store, $well, $fence, $flower, $bear, $wolf, $spark, $heart, $coin, $boar, $wasp, $gate, $goblin, $goblinmace, $goblinarcher, $wandgoblin, $bench, $bag, $arrow, $key)
+# ---- Background: tall pine silhouettes for the parallax forest wall ----
+
+$bgtree = Sprite 'BgTree' @(
+  '.......JJ.......'
+  '......JJJJ......'
+  '......JJJJ......'
+  '.....JJJJJJ.....'
+  '.....JJJJJJ.....'
+  '....JJJJJJJJ....'
+  '....JJJJJJJJ....'
+  '...JJJJJJJJJJ...'
+  '...JAJJJJJJJJ...'
+  '...JJJJJJJJJJ...'
+  '..JJJJJJJJJJJJ..'
+  '..JJJJJAJJJJJJ..'
+  '..JJJJJJJJJJJJ..'
+  '.JJJJJJJJJJJJJJ.'
+  '.JJAJJJJJJJJJJJ.'
+  '.JJJJJJJJJJJJJJ.'
+  'JJJJJJJJJJJJJJJJ'
+  'JJJJJAJJJJJJJJJJ'
+  'JJJJJJJJJJJJJJJJ'
+  '.JJJJJJJJJJJJJJ.'
+  '.......II.......'
+  '.......II.......'
+  '.......II.......'
+  '.......II.......'
+)
+
+$Sprites = @($hero, $fox, $guide, $rival, $slime, $grass, $path, $tree, $house, $store, $well, $fence, $flower, $bear, $wolf, $spark, $heart, $coin, $boar, $wasp, $gate, $goblin, $goblinmace, $goblinarcher, $wandgoblin, $bench, $bag, $arrow, $key, $bgtree)
