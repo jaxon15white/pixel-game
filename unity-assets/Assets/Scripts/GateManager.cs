@@ -49,10 +49,10 @@ public class GateManager : MonoBehaviour
 
         if (MissingFlag(nearest) != null)
         {
-            GameState.ShowMessage(nearest.LockedHint.Length > 0 ? nearest.LockedHint : "The way is locked.");
+            GameState.ShowMessage(!string.IsNullOrEmpty(nearest.LockedHint) ? nearest.LockedHint : "The way is locked.");
             return;
         }
-        if (nearest.TargetArea.Length == 0)
+        if (string.IsNullOrEmpty(nearest.TargetArea))
         {
             GameState.ShowMessage("The road east opens in a future update - for now, this is the end of the thicket!");
             return;
@@ -60,11 +60,12 @@ public class GateManager : MonoBehaviour
         AreaManager.SwitchTo(nearest.TargetArea, nearest.Arrival);
     }
 
-    /// <summary>Returns the first requirement the hero has not met yet.</summary>
+    /// <summary>Returns the first requirement the hero has not met yet.
+    /// Gate fields may be unset (null), so every check is null-safe.</summary>
     private static string MissingFlag(GateDef gate)
     {
-        if (gate.RequiresFlag.Length > 0 && !GameState.HasFlag(gate.RequiresFlag)) return gate.RequiresFlag;
-        if (gate.RequiresFlagB.Length > 0 && !GameState.HasFlag(gate.RequiresFlagB)) return gate.RequiresFlagB;
+        if (!string.IsNullOrEmpty(gate.RequiresFlag) && !GameState.HasFlag(gate.RequiresFlag)) return gate.RequiresFlag;
+        if (!string.IsNullOrEmpty(gate.RequiresFlagB) && !GameState.HasFlag(gate.RequiresFlagB)) return gate.RequiresFlagB;
         return null;
     }
 
