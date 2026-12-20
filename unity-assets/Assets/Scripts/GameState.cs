@@ -52,7 +52,7 @@ public static class GameState
     public static void ShowMessage(string text)
     {
         TransientMessage = text;
-        TransientMessageUntil = Time.time + 2.5f;
+        TransientMessageUntil = Time.time + 3.5f;
     }
 
     /// <summary>True while any menu or panel should freeze gameplay.</summary>

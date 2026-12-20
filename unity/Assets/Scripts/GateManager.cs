@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public class GateManager : MonoBehaviour
 {
-    private const float GateRange = 1.5f;
+    private const float GateRange = 2.0f;
 
     private static GateManager instance;
 

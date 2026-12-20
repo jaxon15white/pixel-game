@@ -294,7 +294,7 @@ public class GameHUD : MonoBehaviour
             }
             foreach (GateDef gate in area.Layout.Gates)
             {
-                if (Vector2.Distance(position, gate.Position) > 1.7f) continue;
+                if (Vector2.Distance(position, gate.Position) > 2.1f) continue;
                 if (gate.RequiresFlag.Length > 0 && !GameState.HasFlag(gate.RequiresFlag)) return gate.LockedHint;
                 if (gate.RequiresFlagB.Length > 0 && !GameState.HasFlag(gate.RequiresFlagB)) return gate.LockedHint;
                 if (gate.TargetArea.Length == 0) return "The road east opens in a future update. Explore!";
