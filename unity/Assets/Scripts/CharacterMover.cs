@@ -157,15 +157,20 @@ public class CharacterMover : MonoBehaviour
         spriteRenderer.sortingOrder = WorldBuilder.OrderFor(transform.position.y);
     }
 
-    /// <summary>A small probe under the feet: standing on anything solid?</summary>
+    /// <summary>A small probe under the feet: standing on something solid?
+    /// Only colliders on the Ground layer count, so animals (or anything else
+    /// with a collider) underneath can never re-arm a mid-air jump.</summary>
     private bool IsGrounded()
     {
         if (body == null || solidCollider == null) return false;
+        int mask = GroundMask != 0 ? GroundMask : ~0;
         Vector2 probeCenter = body.position + new Vector2(0f, -(solidCollider.size.y / 2f) - 0.08f);
         Vector2 probeSize = new Vector2(solidCollider.size.x * 0.8f, 0.14f);
-        Collider2D hit = Physics2D.OverlapBox(probeCenter, probeSize, 0f);
+        Collider2D hit = Physics2D.OverlapBox(probeCenter, probeSize, 0f, mask);
         return hit != null && !hit.isTrigger;
     }
+
+    private static readonly int GroundMask = LayerMask.GetMask("Ground");
 
     private static float ReadHorizontalInput()
     {

@@ -55,6 +55,15 @@ public static class WorldBuilder
 {
     public const float GroundTop = 3f; // the walkable surface every prop stands on
 
+    private static readonly int GroundLayer = LayerMask.NameToLayer("Ground");
+
+    /// <summary>Puts a collider on the Ground layer: the jump probe only
+    /// trusts these, so animals underfoot can't re-arm a mid-air jump.</summary>
+    private static void MarkStandable(GameObject go)
+    {
+        if (GroundLayer >= 0) go.layer = GroundLayer;
+    }
+
     private static WorldLayout meadow;
     private static WorldLayout woods;
     private static WorldLayout trial;
@@ -423,6 +432,7 @@ public static class WorldBuilder
         collider.offset = new Vector2(0f, sprite.bounds.size.y / 2f - 0.1f);
         PlatformEffector2D effector = platform.AddComponent<PlatformEffector2D>();
         effector.useOneWay = true;
+        MarkStandable(platform);
     }
 
     private static bool TooClose(Vector2 position, WorldLayout layout)
@@ -473,6 +483,7 @@ public static class WorldBuilder
             BoxCollider2D collider = prop.AddComponent<BoxCollider2D>();
             collider.size = new Vector2(colliderSize.x / scale, colliderSize.y / scale);
             collider.offset = new Vector2(colliderOffset.x / scale, colliderOffset.y / scale);
+            MarkStandable(prop);
         }
     }
 
@@ -483,5 +494,6 @@ public static class WorldBuilder
         wall.transform.position = center;
         BoxCollider2D collider = wall.AddComponent<BoxCollider2D>();
         collider.size = size;
+        MarkStandable(wall);
     }
 }
