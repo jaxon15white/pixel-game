@@ -86,12 +86,15 @@ under "Still open".
 | 7 | Dragon Sanctum | the endgame forge | final guardian | planned |
 
 ## Delivered slices (newest last)
-- 2026-12-19 (b): four slots, difficulties, intro + trial, goblin warband,
-  wand-thief death penalty, benches, drops, energy, fragments, shockwave.
-- 2026-12-19 (c): Guide bounty quests (accept -> hunt -> claim, saved),
-  the Darkling Key dropping from Bramblefang and gating the east road,
-  and the Ember Relic (+1 damage per tier, colour-shifting gem on the wand).
-- 2026-12-19 (d): Dash ability (Q3) taught by an Ability Orb that falls
-  beside the Darkling Key; the east gate needs key AND Dash; area 3
-  Gustfall Thicket (no boss) with boars, wasps and wolves; boar/wasp
-  bounties in the Guide's cycle.
+- 2026-12-20 (a): **art style pivot** - the owner asked for a hand-drawn
+  Hollow-Knight look instead of pixels. `draw-sprites.ps1` now generates all
+  28 assets as smooth anti-aliased vector-style art (dark cloaked hero with
+  a pale horned mask, masked bug enemies, moody palette) at 8x resolution;
+  Unity imports at 128 PPU + bilinear so world sizes are unchanged. The
+  pixel pipeline (`sprite-library.ps1` + `export-sprites.ps1`) is kept and
+  can restore the pixel look at any time.
+- 2026-12-20 (b): variable jump height (hold = full leap, early release =
+  precise short hop) and left-click shooting aimed at the cursor.
+- 2026-12-19 (e): parallax forest backdrop (two depths), Dash ability,
+  Gustfall Thicket, two-flag gates, Guide bounty quests, Darkling Key,
+  Ember Relic.

@@ -2,13 +2,14 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Keeps pixel-art sprites crisp: imports everything under
-/// Assets/Resources/Sprites as single Sprites with point filtering,
-/// no mipmaps, and 16 pixels per world unit.
+/// Imports everything under Assets/Resources/Sprites as single Sprites drawn
+/// by draw-sprites.ps1: smooth hand-drawn-style art at 8x the old pixel
+/// resolution, so 128 pixels per world unit keeps every sprite at exactly the
+/// world size it always had. Bilinear filtering + mipmaps keep the look soft.
 /// </summary>
 public class SpriteImportSettings : AssetPostprocessor
 {
-    private const float PixelsPerUnit = 16f;
+    private const float PixelsPerUnit = 128f;
 
     private void OnPreprocessTexture()
     {
@@ -18,8 +19,9 @@ public class SpriteImportSettings : AssetPostprocessor
 
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
-        importer.filterMode = FilterMode.Point;
-        importer.mipmapEnabled = false;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.mipmapEnabled = true;
+        importer.alphaIsTransparency = true;
         importer.spritePixelsPerUnit = PixelsPerUnit;
     }
 }

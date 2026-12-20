@@ -1,17 +1,19 @@
 # pixel-game
 
-A 2D pixel-art action game (working title): a wand-wielding hero battles monsters and
-bosses, upgrading his wand through 7 tiers until it evolves into an Electric, Ice, or
-Fire wand - and, late in the game, the legendary Dragon Wand.
+A 2D side-view action game (working title) with a smooth, hand-drawn-inspired
+look: a wand-wielding hero battles monsters and bosses, upgrading his wand
+through 7 tiers until it evolves into an Electric, Ice, or Fire wand - and,
+late in the game, the legendary Dragon Wand.
 See [GAME_DESIGN.md](GAME_DESIGN.md) for the full vision and roadmap.
 
 ## Repo layout
 
 | Path | Purpose |
 |---|---|
-| `sprite-library.ps1` | **Single source of truth for the art**: palette + all character sprites as ASCII grids |
-| `make-characters.ps1` | Renders the concept sheet `character-concepts.png` |
-| `export-sprites.ps1` | Renders each character as a transparent PNG for Unity (`unity-assets/Assets/Resources/Sprites/`) |
+| `draw-sprites.ps1` | **The art**: generates every sprite as smooth, anti-aliased, Hollow-Knight-inspired art (dark silhouettes, pale masks) at 8x resolution |
+| `sprite-library.ps1` | The old ASCII pixel-art grid library (kept as reference; `export-sprites.ps1` still works if the pixel look is ever wanted back) |
+| `make-characters.ps1` | Renders the pixel-era concept sheet `character-concepts.png` |
+| `export-sprites.ps1` | The pixel-art exporter (superseded by `draw-sprites.ps1`) |
 | `unity-assets/` | Staged Unity game code + sprites, merged into the Unity project by the setup script |
 | `unity/` | The Unity project itself (created via Unity Hub - see below) |
 
