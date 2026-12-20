@@ -20,7 +20,10 @@ public class Hero : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        Transform visual = transform.Find("Visual");
+        spriteRenderer = visual != null
+            ? visual.GetComponent<SpriteRenderer>()
+            : GetComponent<SpriteRenderer>();
         baseColor = spriteRenderer.color;
     }
 

@@ -30,7 +30,13 @@ public class HeroAnimator : MonoBehaviour
 
     private void Awake()
     {
-        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        // Animate the Visual child specifically - the root may carry an empty
+        // stale renderer that would render the animation underneath a static
+        // top layer.
+        Transform found = transform.Find("Visual");
+        spriteRenderer = found != null
+            ? found.GetComponent<SpriteRenderer>()
+            : GetComponent<SpriteRenderer>();
         visual = spriteRenderer.transform;
         mover = GetComponent<CharacterMover>();
         body = GetComponent<Rigidbody2D>();

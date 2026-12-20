@@ -235,6 +235,13 @@ public static class GameBootstrap
 
         CharacterMover mover = character.AddComponent<CharacterMover>();
         if (isHero) mover.Select();
+
+        // CharacterMover's RequireComponent auto-adds an empty SpriteRenderer
+        // on the root - a stale layer that would render under the animated
+        // Visual child. Delete it; the Visual child is the only sprite layer.
+        SpriteRenderer stale = character.GetComponent<SpriteRenderer>();
+        if (stale != null) Object.Destroy(stale);
+
         return character;
     }
 

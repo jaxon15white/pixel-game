@@ -55,7 +55,12 @@ public class CharacterMover : MonoBehaviour
 
     private void Awake()
     {
-        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        // The sprite lives on the Visual child; the root's own renderer (if
+        // Unity auto-added one) is an empty stale layer and must be ignored.
+        Transform visual = transform.Find("Visual");
+        spriteRenderer = visual != null
+            ? visual.GetComponent<SpriteRenderer>()
+            : GetComponent<SpriteRenderer>();
         naturalColor = spriteRenderer.color;
         body = GetComponent<Rigidbody2D>();
         solidCollider = GetComponent<BoxCollider2D>();
