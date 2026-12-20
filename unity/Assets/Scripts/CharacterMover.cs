@@ -21,6 +21,9 @@ public class CharacterMover : MonoBehaviour
     private const float DashCooldown = 1.2f;
     private const float DashInvulnerableTime = 0.3f;
     private const float JumpVelocity = 8.5f;
+    // Variable jump (owner request, 2026-12-20): releasing the key while
+    // still rising cuts the jump short, so taps are small precise hops.
+    private const float JumpReleaseCut = 0.45f;
 
     private SpriteRenderer spriteRenderer;
     private Color naturalColor;
@@ -106,6 +109,10 @@ public class CharacterMover : MonoBehaviour
                 {
                     body.linearVelocity = new Vector2(body.linearVelocity.x, JumpVelocity);
                 }
+                else if (JumpReleased() && body.linearVelocity.y > 0f)
+                {
+                    body.linearVelocity = new Vector2(body.linearVelocity.x, body.linearVelocity.y * JumpReleaseCut);
+                }
                 body.linearVelocity = new Vector2(inputX * speed, body.linearVelocity.y);
             }
             else
@@ -161,6 +168,16 @@ public class CharacterMover : MonoBehaviour
         return keyboard != null && (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame);
 #else
         return Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
+#endif
+    }
+
+    private static bool JumpReleased()
+    {
+#if ENABLE_INPUT_SYSTEM
+        UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
+        return keyboard != null && (keyboard.wKey.wasReleasedThisFrame || keyboard.upArrowKey.wasReleasedThisFrame);
+#else
+        return Input.GetKeyUp(KeyCode.W) || Input.GetKeyUp(KeyCode.UpArrow);
 #endif
     }
 

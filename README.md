@@ -33,7 +33,7 @@ See [GAME_DESIGN.md](GAME_DESIGN.md) for the full vision and roadmap.
 ### Controls
 
 - **Click** a character to select it (it tints gold; the hero starts selected)
-- **Arrow keys / WASD** move the selected character (trees, houses and fences block the hero)
+- **Arrow keys / A-D** walk; **W / Up** jump - **hold to jump higher, release early for a precise short hop**
 - **Space / J** wind shot  |  **K** wind burst (3 bullets, 1 energy)  |  **L** ground slam shockwave (2 energy)
 - **Shift / C** Dash - burst forward, briefly untouchable (learn from the Ability Orb Bramblefang drops)
 - **E** at benches rests (full hearts, energy, save); at the store door opens the Wand Shop; at gates travels; by the Guide opens bounties
