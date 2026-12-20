@@ -169,27 +169,27 @@ function Art-HeroFrame([string]$fileName, [string]$pose) {
     $lift = 0
     $legBack = $null; $legFront = $null
     $legsIdle = $true
-    $shoeL = @(4.1, 23.8); $shoeR = @(18.5, 23.8)
+    $shoeL = @(7.0, 23.8); $shoeR = @(16.4, 23.8)
     $armLY = 13.3; $armRY = 13.3
     $staffX1 = 27.3; $staffY1 = 11.2; $staffX2 = 27.3; $staffY2 = 19.0
     switch ($pose) {
         'walk1' {
-            $legBack = @(7.4,18.3,10.0,18.3,7.8,23.4,5.2,23.4)
-            $legFront = @(14.6,18.3,17.2,18.3,19.4,23.4,16.8,23.4)
+            $legBack = @(10.4,18.3,13.0,18.3,9.8,23.4,7.6,23.4)
+            $legFront = @(14.6,18.3,17.2,18.3,19.6,23.4,17.4,23.4)
             $legsIdle = $false
-            $shoeL = @(3.6,23.2); $shoeR = @(16.6,23.2)
+            $shoeL = @(7.2,23.2); $shoeR = @(16.6,23.2)
             $armLY = 13.8; $armRY = 12.9
         }
         'walk2' {
-            $shoeL = @(8.9,23.8); $shoeR = @(15.1,23.8)
+            $shoeL = @(10.9,23.8); $shoeR = @(15.3,23.8)
             $lift = 0.15
             $armLY = 12.9; $armRY = 13.8
         }
         'jump' {
-            $legBack = @(7.2,18.3,10.2,18.3,9.0,21.6,6.4,21.6)
-            $legFront = @(13.4,18.3,16.2,18.3,17.6,21.2,15.0,21.2)
+            $legBack = @(10.0,18.3,12.6,18.3,11.6,21.4,9.4,21.4)
+            $legFront = @(15.0,18.3,17.4,18.3,16.8,21.2,14.6,21.2)
             $legsIdle = $false
-            $shoeL = @(4.8,21.4); $shoeR = @(15.2,21.0)
+            $shoeL = @(8.6,21.2); $shoeR = @(14.4,21.0)
             $lift = 0.2
             $armLY = 12.5; $armRY = 12.5
             $staffX1 = 26.6; $staffY1 = 10.6; $staffX2 = 27.6; $staffY2 = 18.2
@@ -198,46 +198,46 @@ function Art-HeroFrame([string]$fileName, [string]$pose) {
 
     # legs and shoes stand on the ground line (drawn before the body)
     if ($legsIdle) {
-        RRect $a 6.6 18.4 15.8 5.0 0.9 $Legs
-        RRect $a 7.2 20.6 14.6 2.2 0.7 $LegsDark
-        RRect $a $shoeL[0] $shoeL[1] 6.4 2.0 0.9 $Shoe
-        RRect $a $shoeR[0] $shoeR[1] 6.4 2.0 0.9 $Shoe
-        RRectStroke $a 6.6 18.4 15.8 5.0 0.9 0.28 $InkLine
+        RRect $a 9.1 18.4 10.8 5.0 0.9 $Legs
+        RRect $a 9.7 20.6 10.0 2.2 0.7 $LegsDark
+        RRect $a $shoeL[0] $shoeL[1] 5.6 2.0 0.9 $Shoe
+        RRect $a $shoeR[0] $shoeR[1] 5.6 2.0 0.9 $Shoe
+        RRectStroke $a 9.1 18.4 10.8 5.0 0.9 0.28 $InkLine
     } else {
         Poly $a $legBack $Legs
         Poly $a $legFront $Legs
-        RRect $a $shoeL[0] $shoeL[1] 5.4 1.9 0.8 $Shoe
-        RRect $a $shoeR[0] $shoeR[1] 5.4 1.9 0.8 $Shoe
+        RRect $a $shoeL[0] $shoeL[1] 5.0 1.9 0.8 $Shoe
+        RRect $a $shoeR[0] $shoeR[1] 5.0 1.9 0.8 $Shoe
     }
 
     # the upper body lifts a touch when striding or airborne
     $a.G.TranslateTransform(0, [float](-$lift * $script:S))
 
     # torso band
-    RRect $a 2.4 12.3 24.2 5.9 1.2 $Coat
-    RRect $a 3.0 15.4 23.0 2.2 0.9 $CoatDark
-    RRectStroke $a 2.4 12.3 24.2 5.9 1.2 0.28 $InkLine
+    RRect $a 5.4 12.3 18.2 5.9 1.2 $Coat
+    RRect $a 6.0 15.4 17.0 2.2 0.9 $CoatDark
+    RRectStroke $a 5.4 12.3 18.2 5.9 1.2 0.28 $InkLine
     # arms (same brown as the torso, hanging into the legs band)
-    RRect $a 2.5 $armLY 2.9 6.3 1.0 $Coat
-    RRectStroke $a 2.5 $armLY 2.9 6.3 1.0 0.28 $InkLine
-    RRect $a 23.6 $armRY 2.9 6.3 1.0 $Coat
-    RRectStroke $a 23.6 $armRY 2.9 6.3 1.0 0.28 $InkLine
+    RRect $a 5.5 $armLY 2.6 6.3 1.0 $Coat
+    RRectStroke $a 5.5 $armLY 2.6 6.3 1.0 0.28 $InkLine
+    RRect $a 20.9 $armRY 2.6 6.3 1.0 $Coat
+    RRectStroke $a 20.9 $armRY 2.6 6.3 1.0 0.28 $InkLine
 
     # face band with two dark eyes
-    RRect $a 6.8 6.3 12.4 5.5 1.1 $Face
-    RRect $a 7.4 9.7 11.2 1.7 0.8 $FaceShade
-    RRect $a 10.6 7.5 1.05 1.9 0.45 $Eye
-    RRect $a 14.4 7.5 1.05 1.9 0.45 $Eye
-    RRectStroke $a 6.8 6.3 12.4 5.5 1.1 0.28 $InkLine
+    RRect $a 9.1 6.3 10.8 5.5 1.1 $Face
+    RRect $a 9.7 9.7 9.6 1.7 0.8 $FaceShade
+    RRect $a 11.9 7.5 1.05 1.9 0.45 $Eye
+    RRect $a 15.3 7.5 1.05 1.9 0.45 $Eye
+    RRectStroke $a 9.1 6.3 10.8 5.5 1.1 0.28 $InkLine
 
     # hat band with the left-swept brim, gray strap and adjustment holes
-    RRect $a 6.3 0.5 13.4 5.5 1.3 $Hat
-    RRect $a 0.4 1.7 6.5 2.3 1.1 $Hat
-    RRect $a 6.6 3.6 12.8 2.1 0.9 $Strap
-    Ell $a 17.9 4.3 0.24 0.24 $Eye
-    Ell $a 17.9 5.0 0.24 0.24 $Eye
-    RRectStroke $a 6.3 0.5 13.4 5.5 1.3 0.28 $InkLine
-    RRectStroke $a 0.4 1.7 6.5 2.3 1.1 0.28 $InkLine
+    RRect $a 8.5 0.5 12.0 5.5 1.3 $Hat
+    RRect $a 3.0 1.7 6.0 2.3 1.1 $Hat
+    RRect $a 8.9 3.6 11.2 2.1 0.9 $Strap
+    Ell $a 18.6 4.3 0.24 0.24 $Eye
+    Ell $a 18.6 5.0 0.24 0.24 $Eye
+    RRectStroke $a 8.5 0.5 12.0 5.5 1.3 0.28 $InkLine
+    RRectStroke $a 3.0 1.7 6.0 2.3 1.1 0.28 $InkLine
 
     $a.G.ResetTransform()
 
