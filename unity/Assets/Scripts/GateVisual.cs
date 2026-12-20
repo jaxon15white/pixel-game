@@ -7,7 +7,9 @@ using UnityEngine;
 public class GateVisual : MonoBehaviour
 {
     private const float SlideSpeed = 4f;
-    private const float SlideDistance = 2.3f;
+    // The gate sinks most of the way into the ground but keeps its top edge
+    // visible, so the open doorway stays a landmark instead of vanishing.
+    private const float SlideDistance = 1.55f;
 
     private Vector3 closedPosition;
     private float opened;
