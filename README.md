@@ -35,8 +35,8 @@ See [GAME_DESIGN.md](GAME_DESIGN.md) for the full vision and roadmap.
 ### Controls
 
 - The **hero is always the one you control** (he starts selected)
-- **Arrow keys / A-D** walk; **W / Up** jump - **hold to jump higher, release early for a precise short hop**
-- **Left click** fire the wind shot **toward the cursor** (turns the hero to aim); **Space / J** shoot straight ahead
+- **Arrow keys / A-D** walk; **Space** jump (W / Up also jump) - **hold to jump higher, release early for a precise short hop**
+- **Left click** fire the wind shot **toward the cursor** (turns the hero to aim); **J** shoots straight ahead
 - **K** wind burst (3 bullets, 1 energy)  |  **L** ground slam shockwave (2 energy)
 - **Shift / C** Dash - burst forward, briefly untouchable (learn from the Ability Orb Bramblefang drops)
 - **E** at benches rests (full hearts, energy, save); at the store door opens the Wand Shop; at gates travels; by the Guide opens bounties

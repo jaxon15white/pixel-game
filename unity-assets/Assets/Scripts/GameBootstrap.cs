@@ -83,6 +83,7 @@ public static class GameBootstrap
         heroVitals.RespawnPoint = new Vector2(10f, 13f); // the village well
         heroVitals.RespawnArea = "meadow";
         hero.AddComponent<HeroCombat>();
+        hero.AddComponent<HeroAnimator>();
         GameState.HeroTransform = hero.transform;
         GameState.HeroHealth = GameState.HeroMaxHealth;
         GameState.Energy = GameState.MaxEnergy;

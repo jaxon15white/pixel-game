@@ -145,9 +145,9 @@ public class HeroCombat : MonoBehaviour
     {
 #if ENABLE_INPUT_SYSTEM
         UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
-        return keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.jKey.wasPressedThisFrame);
+        return keyboard != null && keyboard.jKey.wasPressedThisFrame;
 #else
-        return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.J);
+        return Input.GetKeyDown(KeyCode.J);
 #endif
     }
 

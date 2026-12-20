@@ -38,6 +38,7 @@ public class Enemy : MonoBehaviour
     private float bossRoarTimer;
     private float archerTimer;
     private float lastFacing = 1f; // side-view art faces right; flip when moving left
+    private float waddleClock;
 
     // Charge behaviour: 0 none, 1 telegraphing, 2 dashing.
     private int chargeState;
@@ -78,7 +79,11 @@ public class Enemy : MonoBehaviour
         GameObject animal = new GameObject(kind.ToString());
         if (parent != null) animal.transform.SetParent(parent);
         animal.transform.position = position;
-        SpriteRenderer renderer = animal.AddComponent<SpriteRenderer>();
+        // The sprite lives on a child so the waddle tilt never fights physics.
+        GameObject visual = new GameObject("Visual");
+        visual.transform.SetParent(animal.transform);
+        visual.transform.localPosition = Vector3.zero;
+        SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
 
         Enemy enemy = animal.AddComponent<Enemy>();
@@ -378,6 +383,17 @@ public class Enemy : MonoBehaviour
         else if (desired.x < position.x - 0.01f) lastFacing = -1f;
         spriteRenderer.flipX = lastFacing < 0f;
         spriteRenderer.sortingOrder = WorldBuilder.OrderFor(transform.position.y);
+
+        // A little waddle while walking (flyers glide instead).
+        if (!flying && Mathf.Abs(body.linearVelocity.x) > 0.2f)
+        {
+            waddleClock += Time.deltaTime * 11f;
+            spriteRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(waddleClock) * 5f);
+        }
+        else
+        {
+            spriteRenderer.transform.localRotation = Quaternion.identity;
+        }
 
         // Bite on contact, including while charging through the hero.
         if ((chasing || chargeState == 2) && hero != null && biteTimer <= 0f

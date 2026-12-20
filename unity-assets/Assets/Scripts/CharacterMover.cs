@@ -41,6 +41,9 @@ public class CharacterMover : MonoBehaviour
         get { return facing; }
     }
 
+    /// <summary>True while the hero stands on something solid (the animator reads this).</summary>
+    public bool Grounded { get; private set; }
+
     /// <summary>Turns the hero toward a world direction (mouse aiming).</summary>
     public void FaceDirection(Vector2 direction)
     {
@@ -113,6 +116,7 @@ public class CharacterMover : MonoBehaviour
             if (body != null)
             {
                 bool grounded = IsGrounded();
+                Grounded = grounded;
                 if (grounded && JumpPressed())
                 {
                     body.linearVelocity = new Vector2(body.linearVelocity.x, JumpVelocity);
@@ -173,9 +177,9 @@ public class CharacterMover : MonoBehaviour
     {
 #if ENABLE_INPUT_SYSTEM
         UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
-        return keyboard != null && (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame);
+        return keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame);
 #else
-        return Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
+        return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
 #endif
     }
 
@@ -183,9 +187,9 @@ public class CharacterMover : MonoBehaviour
     {
 #if ENABLE_INPUT_SYSTEM
         UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
-        return keyboard != null && (keyboard.wKey.wasReleasedThisFrame || keyboard.upArrowKey.wasReleasedThisFrame);
+        return keyboard != null && (keyboard.spaceKey.wasReleasedThisFrame || keyboard.wKey.wasReleasedThisFrame || keyboard.upArrowKey.wasReleasedThisFrame);
 #else
-        return Input.GetKeyUp(KeyCode.W) || Input.GetKeyUp(KeyCode.UpArrow);
+        return Input.GetKeyUp(KeyCode.Space) || Input.GetKeyUp(KeyCode.W) || Input.GetKeyUp(KeyCode.UpArrow);
 #endif
     }
 

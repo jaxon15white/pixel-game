@@ -123,23 +123,66 @@ function Dot($a, [float]$cx, [float]$cy, [float]$r) { Ell $a $cx $cy $r $r $InkD
 # ---- characters ----
 
 function Art-Hero {
+    Art-HeroFrame 'hero' 'idle'
+    Art-HeroFrame 'hero-walk-1' 'walk1'
+    Art-HeroFrame 'hero-walk-2' 'walk2'
+    Art-HeroFrame 'hero-jump' 'jump'
+}
+
+## The hero in four poses: idle stance, two walk frames (stride + passing),
+## and a tucked jump with a fluttering cloak. Same canvas and mask in all of
+## them, so the animator can swap sprites without any jitter.
+function Art-HeroFrame([string]$fileName, [string]$pose) {
     $a = New-Art 16 18
-    # cloak
-    Ell $a 8 12.2 4.1 5.2 $Cloak
-    Ell $a 8 15 3.5 2.3 $InkDeep
-    Ell $a 6.2 16.8 1.1 0.8 $InkDeep
-    Ell $a 9.8 16.8 1.1 0.8 $InkDeep
+
+    # Pose table: leg lines (hip -> foot), shoe spots, cloak centre, staff tilt.
+    $legColor = Col 24 64 40
+    $l1x1 = 6.3; $l1y1 = 12.6; $l1x2 = 6.3; $l1y2 = 16.3
+    $l2x1 = 9.7; $l2y1 = 12.6; $l2x2 = 9.7; $l2y2 = 16.3
+    $cloakY = 12.2; $staffX1 = 13.8; $staffY1 = 5.4; $staffX2 = 14.0; $staffY2 = 15.6
+    switch ($pose) {
+        'walk1' {
+            $l1x1 = 6.6; $l1y2 = 16.1; $l1x2 = 5.0
+            $l2x1 = 9.4; $l2x2 = 11.0
+        }
+        'walk2' {
+            $l1x1 = 7.4; $l2x1 = 8.6; $l2x2 = 8.6
+            $cloakY = 11.9
+        }
+        'jump' {
+            $l1x1 = 6.9; $l1y2 = 14.6; $l1x2 = 6.1
+            $l2x1 = 9.1; $l2y2 = 14.3; $l2x2 = 10.0
+            $cloakY = 11.6
+            $staffX1 = 12.7; $staffY1 = 4.8; $staffX2 = 14.9; $staffY2 = 13.2
+        }
+    }
+
+    # legs first (the cloak hem covers their tops)
+    Line $a $l1x1 $l1y1 $l1x2 $l1y2 1.15 $legColor
+    Line $a $l2x1 $l2y1 $l2x2 $l2y2 1.15 $legColor
+    Ell $a $l1x2 ($l1y2 + 0.15) 1.05 0.65 $InkDeep
+    Ell $a $l2x2 ($l2y2 + 0.15) 1.05 0.65 $InkDeep
+
+    # cloak (with a flutter when airborne)
+    Ell $a 8 $cloakY 4.1 5.2 $Cloak
+    Ell $a 8 ($cloakY + 2.8) 3.5 2.3 $InkDeep
+    if ($pose -eq 'jump') {
+        Poly $a @(4.4,9.6,1.4,11.6,4.0,13.4) $Cloak
+        Poly $a @(11.6,9.6,14.6,11.6,12.0,13.4) $Cloak
+    }
+
     # pale horned mask
     Poly $a @(5.2,3.5,3.4,0.5,4.7,0.3,6.3,2.7) $Mask
     Poly $a @(10.8,3.5,12.6,0.5,11.3,0.3,9.7,2.7) $Mask
     Ell $a 8 5.6 4.05 4.1 $Mask
     Ell $a 8 7.4 3.3 2.0 $MaskShade
-    Dot $a 6.7 6.3 0.6; Ell $a 6.7 6.3 0.6 0.95 $InkDeep
+    Ell $a 6.7 6.3 0.6 0.95 $InkDeep
     Ell $a 9.3 6.3 0.6 0.95 $InkDeep
-    # staff in front
-    Line $a 13.8 5.4 14.0 15.6 0.4 $Wood
-    Ell $a 13.9 4.9 0.5 0.5 (Col 127 216 216)
-    Save-Art $a 'hero' $OutputDir
+
+    # staff
+    Line $a $staffX1 $staffY1 $staffX2 $staffY2 0.4 $Wood
+    Ell $a $staffX1 ($staffY1 - 0.5) 0.5 0.5 (Col 127 216 216)
+    Save-Art $a $fileName $OutputDir
 }
 
 function Art-Guide {

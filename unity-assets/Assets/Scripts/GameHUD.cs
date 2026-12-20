@@ -318,7 +318,7 @@ public class GameHUD : MonoBehaviour
 
         bool inWilderness = area != null && area.Layout != null && (area.Layout.Id != "meadow" || position.x >= 21f);
         if (inWilderness) return "Click to shoot at the cursor   K: wind burst   L: ground slam   -   watch your energy!";
-        return "Arrows or WASD to walk. Follow the path east to hunt for tokens.";
+        return "Arrows/WASD to walk, Space to jump. Follow the path east to hunt for tokens.";
     }
 
     private void DrawDeletePanel()
