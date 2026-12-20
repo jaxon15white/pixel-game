@@ -163,14 +163,17 @@ public class CharacterMover : MonoBehaviour
     private bool IsGrounded()
     {
         if (body == null || solidCollider == null) return false;
-        int mask = GroundMask != 0 ? GroundMask : ~0;
+        // The layer id is resolved here rather than in a field initializer:
+        // Unity forbids NameToLayer during MonoBehaviour construction.
+        if (groundMask < 0) groundMask = LayerMask.GetMask("Ground");
+        int mask = groundMask != 0 ? groundMask : ~0;
         Vector2 probeCenter = body.position + new Vector2(0f, -(solidCollider.size.y / 2f) - 0.08f);
         Vector2 probeSize = new Vector2(solidCollider.size.x * 0.8f, 0.14f);
         Collider2D hit = Physics2D.OverlapBox(probeCenter, probeSize, 0f, mask);
         return hit != null && !hit.isTrigger;
     }
 
-    private static readonly int GroundMask = LayerMask.GetMask("Ground");
+    private static int groundMask = -1; // resolved on first use
 
     private static float ReadHorizontalInput()
     {
